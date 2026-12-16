@@ -131,7 +131,7 @@ window.SITE_CONFIG = {
     instagram: "https://www.instagram.com/robin_massow_autor/",
     bluesky: "https://bsky.app/profile/robinmassow.bsky.social",
     mastodon: "https://mastodon.social/@robinmassow",
-    tiktok: "",
+    tiktok: "https://www.tiktok.com/@robin.massow",
     tumblr: "https://robinmassow.tumblr.com/",
     facebook: "https://www.facebook.com/profile.php?id=61597556044811",
     pinterest: "https://www.pinterest.com/robin_massow_autor/",
