@@ -1,20 +1,29 @@
 /*
- * Landingpage-Logik: liest window.SITE_CONFIG (config.js) und füllt die Seite.
- * Keine Abhängigkeiten, kein Build. Hier musst du normalerweise nichts ändern.
+ * Landingpage-Logik: liest window.SITE_CONFIG (assets/config.js) und baut
+ * Hero, Welten, Bücher, Leseprobe und Autor auf. Keine Abhängigkeiten,
+ * kein Build. Inhalte bitte nur in config.js ändern.
  */
 (function () {
   "use strict";
 
   var CFG = window.SITE_CONFIG || {};
-  var LANG = (document.documentElement.getAttribute("lang") || "de").slice(0, 2);
   var LANGS = ["de", "en", "es"];
+  var LANG = (document.documentElement.getAttribute("lang") || "de").slice(0, 2);
+  if (LANGS.indexOf(LANG) === -1) LANG = "de";
+  var COVER_DIR = "../assets/covers/";
 
   var T = {
     de: {
       buy: "Bei Amazon kaufen",
-      buyNote: "Kindle & Taschenbuch",
+      editions: "Ausgaben",
+      volume: "Band",
       comingSoon: "Erscheint",
-      series: "Reihe",
+      langEdition: "Deutsche Ausgabe",
+      deEdition: "Deutsche Ausgabe kaufen",
+      seriesBuy: "Ganze Reihe bei Amazon",
+      toSeries: "Zu den Büchern",
+      world: "Welt",
+      authorPage: "Alle Bücher bei Amazon",
       email: "Deine E-Mail-Adresse",
       submit: "Leseprobe anfordern",
       consent: "Ich möchte den Newsletter mit der kostenlosen Leseprobe und Neuigkeiten zu den Büchern erhalten. Abmeldung jederzeit möglich. Hinweise in der",
@@ -22,20 +31,21 @@
       needConsent: "Bitte bestätige die Einwilligung.",
       needEmail: "Bitte gib eine gültige E-Mail-Adresse ein.",
       success: "Fast geschafft! Bitte bestätige deine Anmeldung über den Link in der E-Mail, die wir dir gerade geschickt haben. Danach erhältst du die Leseprobe.",
-      soon: "Die Anmeldung zur Leseprobe öffnet in Kürze. Folge mir solange auf Instagram!",
-      direct: "Leseprobe direkt herunterladen",
-      seriesBuy: "Ganze Reihe bei Amazon",
-      deEdition: "Deutsche Ausgabe bei Amazon",
-      langEdition: "Deutsche Ausgabe",
-      authorPage: "Alle Bücher bei Amazon",
-      notice: "Beispielwerte: Autorenname, Bücher, Links und Impressum werden in docs/assets/config.js ersetzt.",
-      cover: "Cover folgt",
+      direct: "Leseprobe herunterladen",
+      notice: "Beispielwerte: Inhalte werden in assets/config.js ersetzt.",
+      langNames: { de: "Deutsch", en: "Englisch", es: "Spanisch" },
     },
     en: {
       buy: "Buy on Amazon",
-      buyNote: "Kindle & paperback",
-      comingSoon: "Coming",
-      series: "Series",
+      editions: "Editions",
+      volume: "Book",
+      comingSoon: "coming",
+      langEdition: "English edition",
+      deEdition: "Buy German edition",
+      seriesBuy: "Whole series on Amazon",
+      toSeries: "See the books",
+      world: "World",
+      authorPage: "All books on Amazon",
       email: "Your email address",
       submit: "Get the free sample",
       consent: "I want to receive the newsletter with the free sample and news about the books. Unsubscribe at any time. Details in the",
@@ -43,20 +53,21 @@
       needConsent: "Please confirm your consent.",
       needEmail: "Please enter a valid email address.",
       success: "Almost done! Please confirm your subscription via the link in the email we just sent you. You will then receive the sample.",
-      soon: "Sign-up for the free sample opens soon. Follow me on Instagram in the meantime!",
-      direct: "Download the sample directly",
-      seriesBuy: "Whole series on Amazon",
-      deEdition: "German edition on Amazon",
-      langEdition: "English edition",
-      authorPage: "All books on Amazon",
-      notice: "Example values: author name, books, links and legal notice are replaced in docs/assets/config.js.",
-      cover: "Cover coming soon",
+      direct: "Download the sample",
+      notice: "Example values: content is replaced in assets/config.js.",
+      langNames: { de: "German", en: "English", es: "Spanish" },
     },
     es: {
       buy: "Comprar en Amazon",
-      buyNote: "Kindle y tapa blanda",
-      comingSoon: "Próximamente",
-      series: "Serie",
+      editions: "Ediciones",
+      volume: "Libro",
+      comingSoon: "próximamente",
+      langEdition: "Edición en español",
+      deEdition: "Comprar edición alemana",
+      seriesBuy: "Serie completa en Amazon",
+      toSeries: "Ver los libros",
+      world: "Mundo",
+      authorPage: "Todos los libros en Amazon",
       email: "Tu correo electrónico",
       submit: "Recibir la muestra gratis",
       consent: "Quiero recibir el boletín con la muestra gratuita y novedades sobre los libros. Puedo darme de baja en cualquier momento. Más información en la",
@@ -64,45 +75,43 @@
       needConsent: "Por favor, confirma tu consentimiento.",
       needEmail: "Introduce un correo electrónico válido.",
       success: "¡Casi listo! Confirma tu suscripción con el enlace del correo que te acabamos de enviar. Después recibirás la muestra.",
-      soon: "La suscripción para la muestra gratuita abrirá pronto. ¡Mientras tanto, sígueme en Instagram!",
-      direct: "Descargar la muestra directamente",
-      seriesBuy: "Serie completa en Amazon",
-      deEdition: "Edición alemana en Amazon",
-      langEdition: "Edición en español",
-      authorPage: "Todos los libros en Amazon",
-      notice: "Valores de ejemplo: nombre, libros, enlaces y aviso legal se sustituyen en docs/assets/config.js.",
-      cover: "Portada próximamente",
+      direct: "Descargar la muestra",
+      notice: "Valores de ejemplo: el contenido se sustituye en assets/config.js.",
+      langNames: { de: "alemán", en: "inglés", es: "español" },
     },
   };
-  var t = T[LANG] || T.de;
+  var t = T[LANG];
 
+  // ---------- Hilfsfunktionen ----------
+  // Wert der aktuellen Sprache, sonst Deutsch (für Texte und Bilder).
   function pick(obj) {
     if (obj == null) return "";
-    if (typeof obj === "string") return obj;
-    return obj[LANG] || obj.de || obj.en || "";
+    if (typeof obj === "string" || Array.isArray(obj)) return obj;
+    var v = obj[LANG];
+    if (v && (!Array.isArray(v) || v.length)) return v;
+    return obj.de || obj.en || "";
   }
-
-  // Nur der Wert der aktuellen Sprache, ohne Rückfall auf Deutsch (für Links).
+  // Nur der Wert der aktuellen Sprache (für Kauf-Links und Termine).
   function pickExact(obj) {
     if (obj == null) return "";
     if (typeof obj === "string") return obj;
     return obj[LANG] || "";
   }
-
   function get(path) {
     return path.split(".").reduce(function (o, k) {
       return o == null ? undefined : o[k];
     }, CFG);
   }
-
   function el(tag, attrs, children) {
     var n = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
-        if (attrs[k] === null || attrs[k] === "") return;
-        if (k === "text") n.textContent = attrs[k];
-        else if (k === "class") n.className = attrs[k];
-        else n.setAttribute(k, attrs[k]);
+        var v = attrs[k];
+        if (v === null || v === undefined || v === "" || v === false) return;
+        if (k === "text") n.textContent = v;
+        else if (k === "class") n.className = v;
+        else if (k === "style") n.setAttribute("style", v);
+        else n.setAttribute(k, v === true ? "" : v);
       });
     }
     (children || []).forEach(function (c) {
@@ -110,22 +119,28 @@
     });
     return n;
   }
-
+  function isRealUrl(u) {
+    return typeof u === "string" && /^https?:\/\//.test(u) && !/DEIN_|XXXX|BEISPIEL/.test(u);
+  }
   function escXml(s) {
     return String(s).replace(/[<>&"']/g, function (c) {
       return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c];
     });
   }
+  function seriesById(id) {
+    return (CFG.series || []).filter(function (s) {
+      return s.id === id;
+    })[0];
+  }
 
-  // Erzeugt ein Platzhalter-Cover (SVG) mit Titel, solange kein echtes Cover da ist.
-  function placeholderCover(title, seriesName, index) {
-    var hues = [28, 190, 340, 45, 210];
-    var h = hues[index % hues.length];
-    var words = String(title).replace(/^[^:]*:\s*/, "").split(/\s+/);
+  // Gestaltetes Platzhalter-Cover (SVG), solange keine Bilddatei da ist.
+  function placeholderCover(title, seriesName, number, accent) {
+    accent = accent || "#c8a063";
+    var words = String(title).split(/\s+/);
     var lines = [];
     var line = "";
     words.forEach(function (w) {
-      if ((line + " " + w).trim().length > 14) {
+      if ((line + " " + w).trim().length > 16) {
         if (line) lines.push(line);
         line = w;
       } else {
@@ -136,36 +151,46 @@
     var tspans = lines
       .slice(0, 4)
       .map(function (l, i) {
-        return '<tspan x="200" dy="' + (i === 0 ? 0 : 38) + '">' + escXml(l) + "</tspan>";
+        return '<tspan x="200" dy="' + (i === 0 ? 0 : 40) + '">' + escXml(l) + "</tspan>";
       })
       .join("");
     var author = escXml(get("author.name") || "");
     var svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">' +
-      "<defs>" +
-      '<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(' + h + ',45%,16%)"/><stop offset="1" stop-color="#07090f"/></linearGradient>' +
-      '<radialGradient id="s" cx=".5" cy=".38" r=".5"><stop offset="0" stop-color="hsl(' + h + ',80%,60%)" stop-opacity=".55"/><stop offset="1" stop-color="hsl(' + h + ',80%,60%)" stop-opacity="0"/></radialGradient>' +
-      "</defs>" +
-      '<rect width="400" height="600" fill="url(#g)"/>' +
-      '<circle cx="200" cy="230" r="190" fill="url(#s)"/>' +
-      '<g fill="none" stroke="#c9a45c" stroke-opacity=".55">' +
-      '<circle cx="200" cy="230" r="92" stroke-width="3"/><circle cx="200" cy="230" r="64" stroke-width="1.5" stroke-dasharray="6 6"/>' +
-      '<circle cx="200" cy="230" r="118" stroke-width="10" stroke-dasharray="14 10"/>' +
-      "</g>" +
-      '<rect x="18" y="18" width="364" height="564" fill="none" stroke="#c9a45c" stroke-opacity=".7" stroke-width="2"/>' +
-      '<rect x="28" y="28" width="344" height="544" fill="none" stroke="#c9a45c" stroke-opacity=".35"/>' +
-      '<text x="200" y="70" fill="#c9a45c" font-family="Georgia,serif" font-size="16" letter-spacing="4" text-anchor="middle">' + escXml(String(seriesName).toUpperCase()) + "</text>" +
-      '<text x="200" y="420" fill="#f3e6c8" font-family="Georgia,serif" font-size="32" font-weight="700" text-anchor="middle">' + tspans + "</text>" +
-      '<text x="200" y="550" fill="#c9a45c" font-family="Georgia,serif" font-size="18" letter-spacing="3" text-anchor="middle">' + author.toUpperCase() + "</text>" +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 640">' +
+      '<defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="' + accent + '" stop-opacity=".28"/><stop offset="1" stop-color="#0c0a08" stop-opacity="1"/></radialGradient></defs>' +
+      '<rect width="400" height="640" fill="#0c0a08"/><rect width="400" height="640" fill="url(#g)"/>' +
+      '<rect x="20" y="20" width="360" height="600" fill="none" stroke="' + accent + '" stroke-opacity=".55"/>' +
+      '<text x="200" y="84" fill="' + accent + '" font-family="Georgia,serif" font-size="15" letter-spacing="6" text-anchor="middle">' + escXml(String(seriesName).toUpperCase()) + "</text>" +
+      '<text x="200" y="250" fill="' + accent + '" fill-opacity=".85" font-family="Georgia,serif" font-size="96" text-anchor="middle">' + escXml(number || "") + "</text>" +
+      '<line x1="150" y1="300" x2="250" y2="300" stroke="' + accent + '" stroke-opacity=".6"/>' +
+      '<text x="200" y="370" fill="#ece3d0" font-family="Georgia,serif" font-size="30" text-anchor="middle">' + tspans + "</text>" +
+      '<text x="200" y="580" fill="' + accent + '" font-family="Georgia,serif" font-size="16" letter-spacing="5" text-anchor="middle">' + author.toUpperCase() + "</text>" +
       "</svg>";
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
-  function isRealUrl(u) {
-    return typeof u === "string" && /^https?:\/\//.test(u) && !/DEIN_|XXXX|BEISPIEL/.test(u);
+  // Cover-Bild mit automatischem Platzhalter, falls die Datei fehlt.
+  function coverImage(file, title, seriesName, number, accent, extraClass) {
+    var fallback = placeholderCover(title, seriesName, number, accent);
+    var img = el("img", {
+      src: file ? COVER_DIR + file : fallback,
+      alt: title,
+      loading: "lazy",
+      decoding: "async",
+      width: "800",
+      height: "1280",
+      class: (extraClass || "") + (file ? "" : " is-placeholder"),
+    });
+    img.addEventListener("error", function () {
+      if (img.getAttribute("src") !== fallback) {
+        img.setAttribute("src", fallback);
+        img.classList.add("is-placeholder");
+      }
+    });
+    return img;
   }
 
-  // ---------- Einfache Textfelder: <span data-cfg="author.name"></span> ----------
+  // ---------- Einfache Felder: data-cfg / data-cfg-href ----------
   function fillText() {
     document.querySelectorAll("[data-cfg]").forEach(function (n) {
       var v = pick(get(n.getAttribute("data-cfg")));
@@ -179,167 +204,222 @@
       if (v) n.setAttribute("href", v);
       else n.hidden = true;
     });
-    var name = get("author.name");
-    if (name) {
-      document.title = document.title.replace(/\{author\}/g, name);
-      var og = document.querySelector('meta[property="og:title"]');
-      if (og) og.setAttribute("content", og.getAttribute("content").replace(/\{author\}/g, name));
+  }
+
+  // ---------- Hero ----------
+  function renderHero() {
+    var hero = document.getElementById("hero");
+    if (!hero) return;
+    var backdrop = get("hero.backdrop");
+    if (backdrop) hero.style.setProperty("--hero-img", 'url("' + COVER_DIR + backdrop + '")');
+
+    // Welten-Einstieg
+    var worldsNav = document.getElementById("hero-worlds");
+    if (worldsNav) {
+      (CFG.worlds || []).forEach(function (w) {
+        var s = seriesById(w.series) || {};
+        worldsNav.appendChild(
+          el("a", { class: "world-pill", href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
+            el("span", { class: "world-pill-name", text: pick(w.name) }),
+            el("span", { class: "world-pill-genre", text: pick(w.genre) }),
+          ])
+        );
+      });
     }
-    var photo = get("author.photo");
-    var photoEl = document.getElementById("author-photo");
-    if (photoEl && photo) {
-      photoEl.innerHTML = "";
-      photoEl.appendChild(el("img", { src: "../assets/img/" + photo, alt: name || "", loading: "lazy" }));
+
+    // Cover-Stapel: jeweils Band 1 jeder Reihe
+    var stack = document.getElementById("hero-covers");
+    if (stack) {
+      (CFG.series || []).slice(0, 2).forEach(function (s, i) {
+        var b = (s.books || [])[0];
+        if (!b) return;
+        var title = pick(b.title);
+        stack.appendChild(
+          el("a", { class: "hero-cover hero-cover-" + (i + 1), href: "#series-" + s.id, "aria-label": pick(s.name) }, [
+            coverImage(pick(b.cover), title, pick(s.name), b.number, s.accent),
+          ])
+        );
+      });
     }
   }
 
+  // ---------- Welten ----------
+  function renderWorlds() {
+    var root = document.getElementById("worlds-list");
+    if (!root) return;
+    var roman = ["I", "II", "III", "IV", "V"];
+    (CFG.worlds || []).forEach(function (w, i) {
+      var s = seriesById(w.series) || {};
+      var name = pick(w.name);
+      var motifs = pick(w.motifs) || [];
+      var img = el("img", {
+        src: COVER_DIR + pick(w.image),
+        alt: "",
+        loading: "lazy",
+        decoding: "async",
+        style: "object-position:" + (w.focus || "50% 50%") + ";--zoom:" + (w.zoom || 1),
+      });
+      var figure = el("figure", { class: "world-figure" }, [img]);
+      img.addEventListener("error", function () {
+        figure.classList.add("is-empty");
+        img.remove();
+      });
+      root.appendChild(
+        el("article", { class: "world" + (i % 2 ? " world-reverse" : ""), id: "world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
+          figure,
+          el("div", { class: "world-text" }, [
+            el("p", { class: "world-index" }, [el("span", { text: roman[i] || String(i + 1) }), " " + t.world]),
+            el("h3", { class: "world-name", text: name }),
+            el("p", { class: "world-genre", text: pick(w.genre) }),
+            el("p", { class: "world-lead", text: pick(w.lead) }),
+            pick(w.text) ? el("p", { class: "world-body", text: pick(w.text) }) : null,
+            motifs.length
+              ? el(
+                  "ul",
+                  { class: "world-motifs" },
+                  motifs.map(function (m) {
+                    return el("li", { text: m });
+                  })
+                )
+              : null,
+            el("a", { class: "link-arrow", href: "#series-" + w.series, text: t.toSeries }),
+          ]),
+        ])
+      );
+    });
+  }
+
   // ---------- Bücher ----------
-  // Cover-Bild mit automatischem Platzhalter, solange die Datei fehlt.
-  var COVER_DIR = "../assets/covers/";
-  function coverImage(file, title, seriesName, index) {
-    var fallback = placeholderCover(title, seriesName, index);
-    var img = el("img", {
-      src: file ? COVER_DIR + file : fallback,
-      alt: title,
-      loading: "lazy",
-      width: "400",
-      height: "600",
-      class: file ? "" : "is-placeholder",
+  function editionsRow(amazon) {
+    if (!amazon || typeof amazon !== "object") return null;
+    var items = LANGS.filter(function (l) {
+      return isRealUrl(amazon[l]);
     });
-    img.addEventListener("error", function () {
-      if (img.getAttribute("src") !== fallback) {
-        img.setAttribute("src", fallback);
-        img.classList.add("is-placeholder");
-      }
-    });
-    return img;
+    if (items.length < 2) return null;
+    return el("p", { class: "editions" }, [
+      el("span", { class: "editions-label", text: t.editions }),
+    ].concat(
+      items.map(function (l) {
+        return el("a", {
+          href: amazon[l],
+          target: "_blank",
+          rel: "noopener nofollow",
+          hreflang: l,
+          title: "Amazon – " + t.langNames[l],
+          class: l === LANG ? "is-current" : "",
+          text: l.toUpperCase(),
+        });
+      })
+    ));
   }
 
   function renderBooks() {
     var root = document.getElementById("books-list");
     if (!root) return;
-    var series = CFG.series || [];
-    var idx = 0;
-    series.forEach(function (s, sIdx) {
+    (CFG.series || []).forEach(function (s) {
       var seriesName = pick(s.name);
-      var grid = el("div", { class: "book-grid" });
+      var list = el("ol", { class: "shelf" });
       (s.books || []).forEach(function (b) {
         var title = pick(b.title);
-        var subtitle = pick(b.subtitle);
         var amazon = pickExact(b.amazon);
-        var deLink = b.amazon && typeof b.amazon === "object" ? b.amazon.de : "";
+        var deLink = b.amazon && b.amazon.de;
         var release = pickExact(b.release);
         var actions = [];
         if (isRealUrl(amazon)) {
-          actions.push(el("a", { class: "btn btn-brass", href: amazon, target: "_blank", rel: "noopener nofollow" }, [
-            el("span", { text: t.buy }),
-          ]));
+          actions.push(el("a", { class: "btn btn-primary", href: amazon, target: "_blank", rel: "noopener nofollow", text: t.buy }));
         } else {
-          // Ausgabe in dieser Sprache fehlt noch: Hinweis + (falls vorhanden) deutsche Ausgabe anbieten.
-          var soonText = LANG === "de" ? t.comingSoon : t.langEdition + ": " + t.comingSoon.toLowerCase();
-          actions.push(el("span", { class: "badge-soon", text: (soonText + " " + release).trim() }));
+          var soon = LANG === "de" ? t.comingSoon + " " + release : t.langEdition + " " + t.comingSoon + " " + release;
+          actions.push(el("span", { class: "status", text: soon.trim() }));
           if (LANG !== "de" && isRealUrl(deLink)) {
-            actions.push(el("a", { class: "btn btn-ghost btn-sm", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: t.deEdition }));
+            actions.push(el("a", { class: "btn btn-quiet", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: t.deEdition }));
           }
         }
-        var card = el("article", { class: "book-card" }, [
-          el("div", { class: "book-cover" }, [coverImage(pick(b.cover), title, seriesName, idx)]),
-          el("div", { class: "book-body" }, [
-            el("h4", { text: title }),
-            subtitle ? el("p", { class: "book-subtitle", text: subtitle }) : null,
-            isRealUrl(amazon) && release ? el("p", { class: "book-release", text: release }) : null,
-            pick(b.blurb) ? el("p", { text: pick(b.blurb) }) : null,
-            el("div", { class: "book-actions" }, actions),
-          ]),
-        ]);
-        grid.appendChild(card);
-        idx++;
+        list.appendChild(
+          el("li", { class: "book" }, [
+            el("div", { class: "book-cover" }, [coverImage(pick(b.cover), title, seriesName, b.number, s.accent)]),
+            el("div", { class: "book-info" }, [
+              el("p", { class: "book-number", text: t.volume + " " + (b.number || "") }),
+              el("h4", { class: "book-title", text: title }),
+              pick(b.hook) ? el("p", { class: "book-hook", text: pick(b.hook) }) : null,
+              el("div", { class: "book-actions" }, actions),
+              editionsRow(b.amazon),
+            ]),
+          ])
+        );
       });
 
       var seriesLink = pickExact(s.amazon);
-      var genre = pick(s.genre);
-      var desc = pick(s.description);
-      var intro = el("div", { class: "series-intro" }, [
-        el("div", { class: "series-cover" }, [coverImage(pick(s.cover), seriesName, t.series, sIdx + 3)]),
-        el("div", { class: "series-text" }, [
-          el("span", { class: "series-label", text: t.series }),
-          el("h3", { class: "series-title", text: seriesName }),
-          genre ? el("p", { class: "series-genre", text: genre }) : null,
-          desc ? el("p", { class: "series-desc", text: desc }) : null,
-          isRealUrl(seriesLink)
-            ? el("a", { class: "btn btn-ghost btn-sm", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy })
-            : null,
-        ]),
-      ]);
-      root.appendChild(el("section", { class: "series", id: s.id ? "series-" + s.id : null }, [intro, grid]));
+      root.appendChild(
+        el("section", { class: "series", id: "series-" + s.id, style: "--accent:" + (s.accent || "#c8a063") }, [
+          el("header", { class: "series-head" }, [
+            el("div", {}, [
+              el("h3", { class: "series-name", text: seriesName }),
+              el("p", { class: "series-genre", text: pick(s.genre) }),
+            ]),
+            isRealUrl(seriesLink) ? el("a", { class: "link-arrow", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy }) : null,
+          ]),
+          list,
+        ])
+      );
     });
   }
 
-  // ---------- Newsletter ----------
+  // ---------- Leseprobe / Newsletter ----------
   function renderNewsletter() {
+    var section = document.getElementById("sample");
     var box = document.getElementById("newsletter-box");
-    if (!box) return;
+    if (!section || !box) return;
     var nl = CFG.newsletter || {};
     var provider = (nl.provider || "none").toLowerCase();
-    var action = pick(nl.formAction);
-    var direct = nl.directSampleUrl;
+    var action = pickExact(nl.formAction) || pick(nl.formAction);
+    var hasForm = (provider === "brevo" || provider === "mailerlite") && isRealUrl(action);
+    var direct = isRealUrl(nl.directSampleUrl) ? nl.directSampleUrl : "";
 
-    if (isRealUrl(direct)) {
-      box.appendChild(
-        el("p", { class: "direct-sample" }, [
-          el("a", { class: "btn btn-ghost", href: direct, target: "_blank", rel: "noopener", text: t.direct }),
-        ])
-      );
-    }
-
-    if ((provider !== "brevo" && provider !== "mailerlite") || !isRealUrl(action)) {
-      var soon = el("p", { class: "nl-soon", text: t.soon });
-      box.appendChild(soon);
-      var ig = get("social.instagram");
-      if (isRealUrl(ig)) {
-        box.appendChild(el("a", { class: "btn btn-brass", href: ig, target: "_blank", rel: "noopener", text: "Instagram" }));
-      }
+    if (!hasForm && !direct) {
+      // Nichts eingerichtet: Abschnitt und Menüpunkt ausblenden.
+      section.hidden = true;
+      document.querySelectorAll('[data-requires="sample"]').forEach(function (n) {
+        n.hidden = true;
+      });
       return;
     }
 
+    if (direct) {
+      box.appendChild(el("p", {}, [el("a", { class: "btn btn-quiet", href: direct, target: "_blank", rel: "noopener", text: t.direct })]));
+    }
+    if (!hasForm) return;
+
     var iframeName = "nl-target";
-    var iframe = el("iframe", { name: iframeName, title: "newsletter", hidden: "", tabindex: "-1" });
-    var emailName = provider === "brevo" ? "EMAIL" : "fields[email]";
+    var iframe = el("iframe", { name: iframeName, title: "newsletter", hidden: true, tabindex: "-1" });
     var input = el("input", {
       type: "email",
-      name: emailName,
-      required: "",
+      name: provider === "brevo" ? "EMAIL" : "fields[email]",
+      required: true,
       autocomplete: "email",
       placeholder: t.email,
       "aria-label": t.email,
     });
-    var consent = el("input", { type: "checkbox", id: "nl-consent", required: "" });
+    var consent = el("input", { type: "checkbox", id: "nl-consent", required: true });
     var privacyLink = el("a", { href: LANG === "de" ? "datenschutz.html" : "../de/datenschutz.html", text: t.privacy });
-    var consentLabel = el("label", { for: "nl-consent", class: "nl-consent" }, [consent, el("span", {}, [t.consent + " ", privacyLink, "."])]);
     var msg = el("p", { class: "nl-msg", role: "status", "aria-live": "polite" });
-    var button = el("button", { type: "submit", class: "btn btn-brass", text: t.submit });
-
     var hidden = [];
     if (provider === "brevo") {
       hidden.push(el("input", { type: "hidden", name: "OPT_IN", value: "1" }));
       hidden.push(el("input", { type: "hidden", name: "locale", value: LANG }));
       hidden.push(el("input", { type: "hidden", name: "html_type", value: "simple" }));
-      // Honeypot gegen Bots (Brevo-Standardfeld, muss leer bleiben)
       hidden.push(el("input", { type: "text", name: "email_address_check", value: "", class: "hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }));
     } else {
       hidden.push(el("input", { type: "hidden", name: "ml-submit", value: "1" }));
       hidden.push(el("input", { type: "hidden", name: "anticsrf", value: "true" }));
     }
-
-    var form = el("form", { class: "nl-form", method: "POST", action: action, target: iframeName, novalidate: "" }, [
-      el("div", { class: "nl-row" }, [input, button]),
-      consentLabel,
+    var form = el("form", { class: "nl-form", method: "POST", action: action, target: iframeName, novalidate: true }, [
+      el("div", { class: "nl-row" }, [input, el("button", { type: "submit", class: "btn btn-primary", text: t.submit })]),
+      el("label", { for: "nl-consent", class: "nl-consent" }, [consent, el("span", {}, [t.consent + " ", privacyLink, "."])]),
     ].concat(hidden));
-
     form.addEventListener("submit", function (e) {
       msg.textContent = "";
       msg.className = "nl-msg";
-      if (!input.value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
         e.preventDefault();
         msg.textContent = t.needEmail;
         msg.classList.add("err");
@@ -353,34 +433,42 @@
         consent.focus();
         return;
       }
-      // Formular wird in das unsichtbare iframe gesendet (Cross-Origin-sicher).
       setTimeout(function () {
         form.hidden = true;
         msg.textContent = t.success;
         msg.classList.add("ok");
       }, 400);
     });
-
     box.appendChild(form);
     box.appendChild(msg);
     box.appendChild(iframe);
   }
 
-  // ---------- Social-Links ----------
-  function renderSocial() {
+  // ---------- Autor ----------
+  function renderAuthor() {
+    var photoEl = document.getElementById("author-photo");
+    if (photoEl) {
+      var photo = get("author.photo");
+      if (photo) {
+        photoEl.textContent = "";
+        photoEl.appendChild(el("img", { src: "../assets/img/" + photo, alt: get("author.name") || "", loading: "lazy" }));
+      } else {
+        photoEl.textContent = get("author.monogram") || (get("author.name") || "").replace(/[^A-ZÄÖÜ]/g, "").slice(0, 2);
+      }
+    }
     var labels = { amazonAuthorPage: t.authorPage, instagram: "Instagram", x: "X", bluesky: "Bluesky" };
     document.querySelectorAll(".social-links").forEach(function (wrap) {
       var s = CFG.social || {};
       Object.keys(labels).forEach(function (k) {
         if (isRealUrl(s[k])) {
-          wrap.appendChild(el("a", { href: s[k], target: "_blank", rel: "noopener", text: labels[k] }));
+          wrap.appendChild(el("a", { class: k === "amazonAuthorPage" ? "btn btn-quiet" : "link-arrow", href: s[k], target: "_blank", rel: "noopener", text: labels[k] }));
         }
       });
       if (!wrap.children.length) wrap.hidden = true;
     });
   }
 
-  // ---------- Sprachumschalter ----------
+  // ---------- Rahmen ----------
   function setupLangSwitch() {
     document.querySelectorAll("[data-lang-link]").forEach(function (a) {
       var l = a.getAttribute("data-lang-link");
@@ -389,13 +477,11 @@
         try {
           localStorage.setItem("site-lang", l);
         } catch (err) {
-          /* privater Modus: ignorieren */
+          /* privater Modus */
         }
       });
     });
   }
-
-  // ---------- Mobile Navigation ----------
   function setupNav() {
     var btn = document.getElementById("nav-toggle");
     var nav = document.getElementById("site-nav");
@@ -410,37 +496,39 @@
         btn.setAttribute("aria-expanded", "false");
       });
     });
+    var header = document.querySelector(".site-header");
+    if (header) {
+      var onScroll = function () {
+        header.classList.toggle("is-scrolled", window.scrollY > 24);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
   }
-
-  function exampleNotice() {
-    if (!CFG.showExampleNotice) return;
-    var bar = el("div", { class: "example-notice", role: "note", text: t.notice });
-    document.body.insertBefore(bar, document.body.firstChild);
-  }
-
-  function affiliateNote() {
-    if (CFG.amazonAffiliate) return;
-    document.querySelectorAll(".amazon-note").forEach(function (n) {
-      n.hidden = true;
-    });
-  }
-
-  function year() {
+  function misc() {
+    if (CFG.showExampleNotice) {
+      document.body.insertBefore(el("div", { class: "example-notice", role: "note", text: t.notice }), document.body.firstChild);
+    }
+    if (!CFG.amazonAffiliate) {
+      document.querySelectorAll(".amazon-note").forEach(function (n) {
+        n.hidden = true;
+      });
+    }
     document.querySelectorAll("[data-year]").forEach(function (n) {
       n.textContent = String(new Date().getFullYear());
     });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (LANGS.indexOf(LANG) === -1) LANG = "de";
-    exampleNotice();
     fillText();
+    renderHero();
+    renderWorlds();
     renderBooks();
     renderNewsletter();
-    renderSocial();
+    renderAuthor();
     setupLangSwitch();
     setupNav();
-    affiliateNote();
-    year();
+    misc();
+    document.documentElement.classList.add("is-ready");
   });
 })();

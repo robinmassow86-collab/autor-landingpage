@@ -1,19 +1,20 @@
 /*
  * ============================================================================
- *  ZENTRALE KONFIGURATION DER AUTOREN-LANDINGPAGE
+ *  INHALTE DER AUTOREN-LANDINGPAGE  (nur diese Datei bearbeiten)
  * ============================================================================
- *  Nur diese Datei musst du anpassen. Alle Seiten (DE/EN/ES, Impressum,
- *  Datenschutz) lesen ihre Daten von hier. Sie wird bei jedem Seitenaufruf
- *  frisch geladen; nach dem Speichern dauert es bei GitHub Pages ca. 1–10 Min.
+ *  Hier stehen alle Texte, Bücher, Links und Rechtsangaben. Das Layout
+ *  (assets/style.css, assets/site.js, *.html) musst du nicht anfassen.
+ *  Die Datei wird bei jedem Seitenaufruf frisch geladen; nach dem Speichern
+ *  auf GitHub dauert es ca. 1–10 Minuten, bis die Seite aktualisiert ist.
  *
  *  Regeln:
  *   - Texte stehen in Anführungszeichen "…". Ein Anführungszeichen im Text
  *     schreibst du als \"  (z. B. "Der \"Kessel\" brennt").
  *   - Nach jedem Eintrag ein Komma.
- *   - Leerer Text "" bedeutet: nicht vorhanden -> wird einfach nicht angezeigt.
- *     Fehlt ein Amazon-Link, zeigt die Seite "Erscheint …" statt eines Buttons.
- *   - Für EN/ES leer gelassene Texte zeigen automatisch den deutschen Text.
- *   - Amazon-Links bitte ohne Tracking-Anhang: https://www.amazon.de/dp/ASIN
+ *   - Leerer Text "" = wird nicht angezeigt.
+ *   - Leere EN/ES-Texte zeigen automatisch den deutschen Text.
+ *     Ausnahme Kauf-Links: Dort gilt nur der Link der jeweiligen Sprache.
+ *   - Amazon-Links ohne Tracking-Anhang: https://www.amazon.de/dp/ASIN
  * ============================================================================
  */
 window.SITE_CONFIG = {
@@ -23,26 +24,107 @@ window.SITE_CONFIG = {
   // Öffentliche Adresse der Seite (ohne / am Ende).
   siteUrl: "https://robinmassow86-collab.github.io/autor-landingpage",
 
+  // ---------------------------------------------------------------- AUTOR --
   author: {
     // Anzeigename / Pseudonym, so wie er auf den Büchern steht.
     name: "M. Robin",
-    // Kurzer Slogan unter dem Namen.
-    tagline: {
-      de: "Steampunk trifft Sternenstaub",
-      en: "Where steam meets stardust",
-      es: "Donde el vapor se encuentra con el polvo de estrellas",
-    },
-    // Über den Autor (1–3 Sätze).
+    // Über den Autor (2–3 Sätze).
     bio: {
-      de: "M. Robin schreibt Sci-Fi- und Steampunk-Romane über fremde Himmel, Messingmaschinen und Menschen, die gegen die Zahnräder der Geschichte kämpfen. Die Reihen „Glashimmel“ und „Kino“ sind bei Amazon erhältlich.",
-      en: "M. Robin writes sci-fi and steampunk novels about strange skies, brass machines and people who fight the gears of history. The Glass Sky and Kino series are available on Amazon.",
-      es: "M. Robin escribe novelas de ciencia ficción y steampunk sobre cielos extraños, máquinas de latón y personas que luchan contra los engranajes de la historia. Las series Cielo de Cristal y Kino están disponibles en Amazon.",
+      de: "M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy – Geschichten über Menschen, die dort hinsehen, wo andere wegschauen. Zwei Reihen sind bisher erschienen: die Glashimmel-Trilogie und die Kino-Reihe.",
+      en: "M. Robin writes science fiction, steampunk and urban fantasy – stories about people who look where others look away. Two series so far: the Glass Sky Trilogy and the Kino series.",
+      es: "M. Robin escribe ciencia ficción, steampunk y fantasía urbana: historias de personas que miran donde otros apartan la vista. Hasta ahora, dos series: la Trilogía Cielo de Cristal y la serie Kino.",
     },
-    // Autorenfoto (Datei in assets/img/, z. B. "autor.jpg"). Leer = Zahnrad-Symbol.
+    // Autorenfoto (Datei in assets/img/, z. B. "autor.jpg"). Leer = Monogramm.
     photo: "",
+    // Monogramm, solange kein Foto da ist.
+    monogram: "MR",
   },
 
-  // Social-Media-Links. Leer lassen, was du nicht nutzt.
+  // ----------------------------------------------------------------- HERO --
+  hero: {
+    // kleine Zeile über der Überschrift
+    kicker: {
+      de: "Science-Fiction · Steampunk · Urban Fantasy",
+      en: "Science fiction · Steampunk · Urban fantasy",
+      es: "Ciencia ficción · Steampunk · Fantasía urbana",
+    },
+    // große Überschrift (Tagline)
+    tagline: {
+      de: "Geschichten von Himmeln, die zerbrechen – und Städten mit einer zweiten Seite.",
+      en: "Stories of skies that shatter – and cities with a second side.",
+      es: "Historias de cielos que se quiebran y de ciudades con una segunda cara.",
+    },
+    // kurzer Einleitungstext
+    intro: {
+      de: "Zwei Welten, zwei Reihen: Unter dem Glashimmel wacht eine Kuppel aus Glas über einer zerfallenden Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.",
+      en: "Two worlds, two series: beneath the Glass Sky, a dome of glass watches over a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
+      es: "Dos mundos, dos series: bajo el Cielo de Cristal, una cúpula de vidrio vigila un mundo en ruinas. Y en Kino, tras lentes oxidadas, despierta una segunda ciudad.",
+    },
+    // Hintergrundbild des Kopfbereichs (Datei in assets/covers/), wird stark abgedunkelt.
+    backdrop: "glashimmel-band3-de.jpg",
+  },
+
+  // -------------------------------------------------------------- WELTEN --
+  /*
+   * Abschnitt "Zwei Welten". Pro Welt:
+   *   series  – id der zugehörigen Reihe (unten bei series), für den Link
+   *   image   – Bild aus assets/covers/ (je Sprache möglich)
+   *   focus   – Bildausschnitt (CSS object-position), z. B. "50% 70%"
+   *   zoom    – Vergrößerung des Ausschnitts, z. B. 1.3 (1 = ganzes Bild)
+   *   lead    – großer Einleitungssatz
+   *   text    – Absatz
+   *   motifs  – Stichworte (Liste)
+   */
+  worlds: [
+    {
+      series: "glashimmel",
+      name: { de: "Glashimmel", en: "Glass Sky", es: "Cielo de Cristal" },
+      genre: { de: "Science-Fiction · Steampunk", en: "Science fiction · Steampunk", es: "Ciencia ficción · Steampunk" },
+      image: "glashimmel-band3-de.jpg",
+      focus: "50% 72%",
+      zoom: 1.3,
+      lead: {
+        de: "Über der Welt spannt sich eine Kuppel aus Glas. Darunter: Stahl, Staub und Türme, älter als jede Erinnerung.",
+        en: "A dome of glass arches over the world. Beneath it: steel, dust and towers older than any memory.",
+        es: "Una cúpula de vidrio se extiende sobre el mundo. Debajo: acero, polvo y torres más antiguas que cualquier recuerdo.",
+      },
+      text: {
+        de: "Wer hinauf will, muss klettern – Sprosse um Sprosse ins Licht. Doch in den Ruinen regt sich etwas Uraltes, aus Stein und Wurzeln gewachsen. Es atmet nur alle tausend Jahre einmal. Und dieser Atemzug hat begonnen.",
+        en: "Whoever wants to rise must climb, rung by rung into the light. But in the ruins something ancient stirs, grown from stone and roots. It breathes only once every thousand years. And that breath has begun.",
+        es: "Quien quiera subir debe trepar, peldaño a peldaño, hacia la luz. Pero en las ruinas se agita algo ancestral, hecho de piedra y raíces. Solo respira una vez cada mil años. Y ese aliento ha comenzado.",
+      },
+      motifs: {
+        de: ["Brutalistische Megastädte", "Uralte Urgewalten", "Ein Himmel aus Glas"],
+        en: ["Brutalist megacities", "Ancient primal forces", "A sky made of glass"],
+        es: ["Megaciudades brutalistas", "Fuerzas primigenias", "Un cielo de cristal"],
+      },
+    },
+    {
+      series: "kino",
+      name: { de: "Kino", en: "Kino", es: "Kino" },
+      genre: { de: "Steampunk · Urban Fantasy", en: "Steampunk · Urban fantasy", es: "Steampunk · Fantasía urbana" },
+      image: "kino-band3-de.jpg",
+      focus: "50% 82%",
+      zoom: 1.6,
+      lead: {
+        de: "In einem vergessenen Kino zwischen Schrott und Samt surrt ein Projektor, den niemand gebaut haben will.",
+        en: "In a forgotten cinema between scrap and velvet, a projector hums that nobody admits to having built.",
+        es: "En un cine olvidado, entre chatarra y terciopelo, zumba un proyector que nadie admite haber construido.",
+      },
+      text: {
+        de: "Durch seine Linsen zeigt die Stadt ihre zweite Seite: Messing, Moos und Magie, Gassen, die es tagsüber nicht gibt, und Gestalten, die das Licht scheuen. Wer einmal hindurchgesehen hat, steht bald vor dem Tribunal der drei Linsen.",
+        en: "Through its lenses the city shows its second side: brass, moss and magic, alleys that don't exist by day and figures that shun the light. Whoever looks through once soon stands before the Tribunal of the Three Lenses.",
+        es: "A través de sus lentes, la ciudad muestra su otra cara: latón, musgo y magia, callejones que de día no existen y figuras que huyen de la luz. Quien mira una vez pronto se encuentra ante el Tribunal de las Tres Lentes.",
+      },
+      motifs: {
+        de: ["Steampunk-Mechanik", "Eine verborgene Stadt", "Magie im Lichtkegel"],
+        en: ["Steampunk machinery", "A hidden city", "Magic in the beam of light"],
+        es: ["Mecánica steampunk", "Una ciudad oculta", "Magia en el haz de luz"],
+      },
+    },
+  ],
+
+  // ------------------------------------------------------------- SOCIAL --
   social: {
     instagram: "",
     x: "",
@@ -55,37 +137,31 @@ window.SITE_CONFIG = {
   // (zeigt dann den Pflichthinweis "Als Amazon-Partner verdiene ich …").
   amazonAffiliate: false,
 
+  // ------------------------------------------------------------- BÜCHER --
   /*
-   * BÜCHER, gruppiert nach Reihen. Reihenfolge hier = Reihenfolge auf der Seite.
-   *
+   * Reihen in dieser Reihenfolge auf der Seite.
    * Reihe:
    *   id          – kurzer Name ohne Leerzeichen (Sprungmarke #series-ID)
-   *   name        – Reihenname je Sprache
-   *   genre       – Genre-Zeile je Sprache ("" = ausgeblendet)
-   *   description – kurzer Text zur Reihe je Sprache ("" = ausgeblendet)
-   *   cover       – Reihenbild, Dateiname in assets/covers/ (je Sprache möglich)
-   *   amazon      – Link zur ganzen Reihe je Sprache ("" = kein Button in dieser Sprache)
-   * Pro Buch:
-   *   title / subtitle – je Sprache (subtitle "" = ausgeblendet)
-   *   blurb   – Klappentext / Kurzbeschreibung je Sprache ("" = ausgeblendet)
-   *   cover   – Dateiname in assets/covers/ je Sprache, z. B. "glashimmel-band1-en.jpg"
-   *             (JPG, 800 px breit). Leer für EN/ES = deutsches Cover.
-   *             Fehlt die Datei noch, erscheint automatisch ein Platzhalter-Cover.
-   *   release – Erscheinungstermin je Sprache ("" = ausgeblendet)
-   *   amazon  – Kauf-Link der Ausgabe in dieser Sprache (eigene ASIN je Sprache).
-   *             "" = Ausgabe noch nicht da: Die Seite zeigt "Erscheint <release>"
-   *             und auf EN/ES zusätzlich den Button zur deutschen Ausgabe.
-   * Leer gelassene EN/ES-Texte zeigen automatisch den deutschen Text
-   * (Links nicht: dort gilt nur der Link der jeweiligen Sprache).
+   *   accent      – Akzentfarbe der Reihe (Hex), passend zu den Covern
+   *   name, genre – je Sprache
+   *   amazon      – Link zur ganzen Reihe je Sprache ("" = kein Button)
+   * Buch:
+   *   number   – Band-Anzeige, z. B. "1" oder "I"
+   *   title    – Titel je Sprache
+   *   hook     – ein bis zwei Sätze, die neugierig machen ("" = ausgeblendet)
+   *   cover    – Datei in assets/covers/ je Sprache (EN/ES leer = deutsches Cover).
+   *              Fehlt die Datei, erscheint automatisch ein gestaltetes Platzhalter-Cover.
+   *   release  – Erscheinungstermin je Sprache, nur sichtbar solange kein Link da ist
+   *   amazon   – Kauf-Link der Ausgabe je Sprache (eigene ASIN je Sprache).
+   *              Unter jedem Buch erscheinen automatisch alle vorhandenen
+   *              Ausgaben als DE · EN · ES zum Umschalten.
    */
   series: [
     {
       id: "glashimmel",
+      accent: "#d9893f",
       name: { de: "Glashimmel-Trilogie", en: "Glass Sky Trilogy", es: "Trilogía Cielo de Cristal" },
-      genre: { de: "Science-Fiction / Steampunk", en: "Science fiction / Steampunk", es: "Ciencia ficción / Steampunk" },
-      description: { de: "", en: "", es: "" },
-      // Reihenbild: vorerst Band 1 der jeweiligen Sprache
-      cover: { de: "glashimmel-band1-de.jpg", en: "glashimmel-band1-en.jpg", es: "glashimmel-band1-es.jpg" },
+      genre: { de: "Science-Fiction · Steampunk", en: "Science fiction · Steampunk", es: "Ciencia ficción · Steampunk" },
       amazon: {
         de: "https://www.amazon.de/dp/B0HQX26BKC",
         en: "", // Reihen-Link der englischen Ausgabe, sobald vorhanden
@@ -93,62 +169,73 @@ window.SITE_CONFIG = {
       },
       books: [
         {
-          // Band 1 – ASIN DE B0HQN1CBBJ
+          number: "1",
           title: { de: "Die gestohlene Frucht", en: "The Stolen Fruit", es: "La fruta robada" },
-          subtitle: { de: "Glashimmel – Band 1", en: "Glass Sky – Book 1", es: "Cielo de Cristal – Libro 1" },
-          blurb: { de: "", en: "", es: "" },
+          hook: {
+            de: "Ein Diebstahl, eine endlose Leiter ins Licht – und ein Himmel, der nicht zerbrechen darf.",
+            en: "One theft, an endless ladder into the light – and a sky that must not break.",
+            es: "Un robo, una escalera infinita hacia la luz y un cielo que no debe romperse.",
+          },
           cover: { de: "glashimmel-band1-de.jpg", en: "glashimmel-band1-en.jpg", es: "glashimmel-band1-es.jpg" },
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQN1CBBJ",
-            en: "https://www.amazon.es/dp/B0HRV674WR", // englische Ausgabe (ASIN B0HRV674WR)
-            es: "https://www.amazon.es/dp/B0HSRQCB86", // spanische Ausgabe (ASIN B0HSRQCB86)
+            en: "https://www.amazon.es/dp/B0HRV674WR",
+            es: "https://www.amazon.es/dp/B0HSRQCB86",
           },
         },
         {
-          // Band 2 – ASIN DE B0HQPQD2PC
+          number: "2",
           title: { de: "Das Erwachen der Urgewalten", en: "The Awakening of the Primal Forces", es: "El despertar de las fuerzas primigenias" },
-          subtitle: { de: "Glashimmel – Band 2", en: "Glass Sky – Book 2", es: "Cielo de Cristal – Libro 2" },
-          blurb: { de: "", en: "", es: "" },
+          hook: {
+            de: "Aus Stein und Wurzeln erhebt sich, was die Welt vor Jahrtausenden vergessen hat.",
+            en: "From stone and roots rises what the world forgot thousands of years ago.",
+            es: "De la piedra y las raíces se alza lo que el mundo olvidó hace milenios.",
+          },
           cover: { de: "glashimmel-band2-de.jpg", en: "glashimmel-band2-en.jpg", es: "glashimmel-band2-es.jpg" },
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQPQD2PC",
-            en: "https://www.amazon.es/dp/B0HRV1V7B9", // englische Ausgabe (ASIN B0HRV1V7B9)
-            es: "https://www.amazon.es/dp/B0H6R5VN3H", // spanische Ausgabe (ASIN B0H6R5VN3H)
+            en: "https://www.amazon.es/dp/B0HRV1V7B9",
+            es: "https://www.amazon.es/dp/B0H6R5VN3H",
           },
         },
         {
-          // Band 3 – ASIN DE B0HQX3WCRM
+          number: "3",
           title: { de: "Der 1.000-Jahre-Atemzug", en: "The 1,000-Year Breath", es: "El aliento de los mil años" },
-          subtitle: { de: "Glashimmel – Band 3", en: "Glass Sky – Book 3", es: "Cielo de Cristal – Libro 3" },
-          blurb: { de: "", en: "", es: "" },
+          hook: {
+            de: "Ein einziger Atemzug, tausend Jahre lang angehalten. Jetzt bricht das Glas.",
+            en: "A single breath, held for a thousand years. Now the glass breaks.",
+            es: "Un solo aliento, contenido durante mil años. Ahora el cristal se rompe.",
+          },
           cover: { de: "glashimmel-band3-de.jpg", en: "glashimmel-band3-en.jpg", es: "glashimmel-band3-es.jpg" },
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQX3WCRM",
-            en: "https://www.amazon.es/dp/B0HSNW2XMR", // englische Ausgabe (ASIN B0HSNW2XMR)
-            es: "https://www.amazon.es/dp/B0H3MB1GGB", // spanische Ausgabe (ASIN B0H3MB1GGB)
+            en: "https://www.amazon.es/dp/B0HSNW2XMR",
+            es: "https://www.amazon.es/dp/B0H3MB1GGB",
           },
         },
       ],
     },
     {
       id: "kino",
-      name: { de: "Kino-Reihe", en: "Kino Series", es: "Serie Kino" },
-      genre: { de: "Steampunk / Urban Fantasy", en: "Steampunk / Urban fantasy", es: "Steampunk / Fantasía urbana" },
-      description: { de: "", en: "", es: "" },
-      // Reihenbild: vorerst Band 1 (EN/ES leer = deutsches Cover)
-      cover: { de: "kino-band1-de.jpg", en: "", es: "" },
+      accent: "#9cb98a",
+      name: { de: "Kino", en: "Kino", es: "Kino" },
+      genre: { de: "Steampunk · Urban Fantasy", en: "Steampunk · Urban fantasy", es: "Steampunk · Fantasía urbana" },
       // Reihen-Link bei Amazon, sobald vorhanden (z. B. https://www.amazon.de/dp/ASIN)
       amazon: { de: "", en: "", es: "" },
       books: [
         {
-          // Band 1 – ASIN B0HV877KX6
-          title: { de: "Der Einbruch ins Schrottkino", en: "", es: "" }, // EN/ES-Titel 2028 nachtragen (leer = deutscher Titel)
-          subtitle: { de: "Kino – Band I", en: "Kino – Book I", es: "Kino – Libro I" },
-          blurb: { de: "", en: "", es: "" },
-          cover: { de: "kino-band1-de.jpg", en: "", es: "" }, // EN/ES-Cover: kino-band1-en.jpg / -es.jpg (leer = deutsches Cover)
+          number: "I",
+          // EN/ES-Titel 2028 nachtragen (leer = deutscher Titel)
+          title: { de: "Der Einbruch ins Schrottkino", en: "", es: "" },
+          hook: {
+            de: "Zwischen Schrott und Samt wartet eine Linse, die mehr zeigt als nur Filme.",
+            en: "Between scrap and velvet waits a lens that shows far more than films.",
+            es: "Entre chatarra y terciopelo espera una lente que muestra mucho más que películas.",
+          },
+          cover: { de: "kino-band1-de.jpg", en: "", es: "" },
           release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HV877KX6",
@@ -157,50 +244,52 @@ window.SITE_CONFIG = {
           },
         },
         {
-          // Band 2 – ASIN B0HTKFNYBJ
-          title: { de: "Die zwei Seiten der Stadt", en: "", es: "" }, // EN/ES-Titel 2028 nachtragen (leer = deutscher Titel)
-          subtitle: { de: "Kino – Band II", en: "Kino – Book II", es: "Kino – Libro II" },
-          blurb: { de: "", en: "", es: "" },
-          cover: { de: "kino-band2-de.jpg", en: "", es: "" }, // EN/ES-Cover: kino-band2-en.jpg / -es.jpg (leer = deutsches Cover)
+          number: "II",
+          title: { de: "Die zwei Seiten der Stadt", en: "", es: "" },
+          hook: {
+            de: "Jede Stadt hat zwei Seiten. Die zweite war nie für Menschen gedacht.",
+            en: "Every city has two sides. The second was never meant for people.",
+            es: "Toda ciudad tiene dos caras. La segunda nunca fue pensada para las personas.",
+          },
+          cover: { de: "kino-band2-de.jpg", en: "", es: "" },
           release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HTKFNYBJ",
-            en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
-            es: "", // spanische Ausgabe erscheint 2028 – Link hier eintragen
+            en: "",
+            es: "",
           },
         },
         {
-          // Band 3 – ASIN B0HVFPH37K
-          title: { de: "Das Tribunal der drei Linsen", en: "", es: "" }, // EN/ES-Titel 2028 nachtragen (leer = deutscher Titel)
-          subtitle: { de: "Kino – Band III", en: "Kino – Book III", es: "Kino – Libro III" },
-          blurb: { de: "", en: "", es: "" },
-          cover: { de: "kino-band3-de.jpg", en: "", es: "" }, // EN/ES-Cover: kino-band3-en.jpg / -es.jpg (leer = deutsches Cover)
+          number: "III",
+          title: { de: "Das Tribunal der drei Linsen", en: "", es: "" },
+          hook: {
+            de: "Drei Linsen, ein Urteil – und kein Licht, das die Wahrheit noch verbergen kann.",
+            en: "Three lenses, one verdict – and no light left that can hide the truth.",
+            es: "Tres lentes, un veredicto y ninguna luz que pueda ocultar ya la verdad.",
+          },
+          cover: { de: "kino-band3-de.jpg", en: "", es: "" },
           release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HVFPH37K",
-            en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
-            es: "", // spanische Ausgabe erscheint 2028 – Link hier eintragen
+            en: "",
+            es: "",
           },
         },
       ],
     },
   ],
 
+  // -------------------------------------------------- NEWSLETTER / LESEPROBE --
   /*
-   * NEWSLETTER / KOSTENLOSE LESEPROBE
-   * provider: "brevo", "mailerlite" oder "none" (Formular ausgeblendet,
-   *           stattdessen Hinweis "bald verfügbar").
+   * provider: "brevo", "mailerlite" oder "none".
+   * Bei "none" (und ohne directSampleUrl) wird der Abschnitt "Leseprobe"
+   * samt Menüpunkt komplett ausgeblendet.
    *
-   * So findest du die Formular-Adresse (formAction):
+   * formAction finden:
    *  Brevo:      Kontakte -> Formulare -> Formular anlegen (Double-Opt-in!)
-   *              -> "Teilen" -> HTML-Code. Darin steht
-   *              <form ... action="https://XXXX.sibforms.com/serve/XXXX">.
-   *              Diese Adresse hier eintragen.
-   *  MailerLite: Formulare -> Eingebettetes Formular -> HTML-Code. Darin steht
-   *              action="https://assets.mailerlite.com/jsonp/KONTO-ID/forms/FORMULAR-ID/subscribe".
-   *              Diese Adresse hier eintragen.
-   * Pro Sprache kann ein eigenes Formular (eigene Liste) eingetragen werden.
-   * Die Leseprobe selbst verschickt Brevo/MailerLite in der Bestätigungs-Mail.
+   *              -> "Teilen" -> HTML-Code: action="https://XXXX.sibforms.com/serve/XXXX"
+   *  MailerLite: Formulare -> Eingebettetes Formular -> HTML-Code:
+   *              action="https://assets.mailerlite.com/jsonp/KONTO-ID/forms/FORMULAR-ID/subscribe"
    */
   newsletter: {
     provider: "none",
@@ -213,9 +302,10 @@ window.SITE_CONFIG = {
     directSampleUrl: "",
   },
 
+  // ------------------------------------------------------------ IMPRESSUM --
   /*
-   * IMPRESSUM (Pflicht in Deutschland, § 5 DDG) – echte, ladungsfähige Anschrift.
-   * Postfach reicht nicht. Alternativ eine Impressums-/Adress-Service-Anschrift.
+   * Pflicht in Deutschland (§ 5 DDG): echte, ladungsfähige Anschrift
+   * (kein Postfach) oder eine Impressums-/Adress-Service-Anschrift.
    */
   legal: {
     fullName: "Robin Massow",
@@ -224,9 +314,7 @@ window.SITE_CONFIG = {
     country: "Deutschland",
     email: "kontakt@example.com",
     phone: "", // optional
-    // Verantwortlich für Inhalte nach § 18 Abs. 2 MStV (meist du selbst).
     responsible: "Robin Massow, Anschrift wie oben",
-    // Stand der Datenschutzerklärung.
     privacyDate: "Dezember 2026",
   },
 };
