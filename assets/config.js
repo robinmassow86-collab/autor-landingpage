@@ -33,11 +33,11 @@ window.SITE_CONFIG = {
     },
     // Über den Autor (1–3 Sätze).
     bio: {
-      de: "M. Robin schreibt Sci-Fi- und Steampunk-Romane über fremde Himmel, Messingmaschinen und Menschen, die gegen die Zahnräder der Geschichte kämpfen. Die Glashimmel-Trilogie ist bei Amazon erhältlich.",
-      en: "M. Robin writes sci-fi and steampunk novels about strange skies, brass machines and people who fight the gears of history. The Glashimmel Trilogy is available on Amazon.",
-      es: "M. Robin escribe novelas de ciencia ficción y steampunk sobre cielos extraños, máquinas de latón y personas que luchan contra los engranajes de la historia. La Trilogía Glashimmel está disponible en Amazon.",
+      de: "M. Robin schreibt Sci-Fi- und Steampunk-Romane über fremde Himmel, Messingmaschinen und Menschen, die gegen die Zahnräder der Geschichte kämpfen. Die Reihen „Glashimmel“ und „Kino“ sind bei Amazon erhältlich.",
+      en: "M. Robin writes sci-fi and steampunk novels about strange skies, brass machines and people who fight the gears of history. The Glashimmel and Kino series are available on Amazon.",
+      es: "M. Robin escribe novelas de ciencia ficción y steampunk sobre cielos extraños, máquinas de latón y personas que luchan contra los engranajes de la historia. Las series Glashimmel y Kino están disponibles en Amazon.",
     },
-    // Autorenfoto (Datei in assets/img/). Leer = Zahnrad-Symbol.
+    // Autorenfoto (Datei in assets/img/, z. B. "autor.jpg"). Leer = Zahnrad-Symbol.
     photo: "",
   },
 
@@ -55,27 +55,32 @@ window.SITE_CONFIG = {
   amazonAffiliate: false,
 
   /*
-   * BÜCHER, gruppiert nach Reihen.
+   * BÜCHER, gruppiert nach Reihen. Reihenfolge hier = Reihenfolge auf der Seite.
+   *
    * Reihe:
-   *   name    – je Sprache
-   *   amazon  – Link zur ganzen Reihe je Sprache (Button "Ganze Reihe bei Amazon")
+   *   id          – kurzer Name ohne Leerzeichen (Sprungmarke #series-ID)
+   *   name        – Reihenname je Sprache
+   *   genre       – Genre-Zeile je Sprache ("" = ausgeblendet)
+   *   description – kurzer Text zur Reihe je Sprache ("" = ausgeblendet)
+   *   cover       – Reihen-Cover, Dateiname in assets/covers/
+   *   amazon      – Link zur ganzen Reihe je Sprache ("" = kein Button)
    * Pro Buch:
-   *   title   – je Sprache
+   *   title / subtitle – je Sprache (subtitle "" = ausgeblendet)
    *   blurb   – Klappentext / Kurzbeschreibung je Sprache ("" = ausgeblendet)
-   *   cover   – Dateiname in assets/img/. Solange die Datei fehlt, wird
-   *             automatisch ein Platzhalter-Cover angezeigt. Also einfach die
-   *             Datei mit genau diesem Namen hochladen (JPG, Format 2:3).
+   *   cover   – Dateiname in assets/covers/ (JPG, Format 2:3, z. B. 800x1200).
+   *             Fehlt die Datei noch, erscheint automatisch ein Platzhalter-Cover.
    *   release – Erscheinungstermin je Sprache ("" = ausgeblendet)
    *   amazon  – Kauf-Link je Sprache: de -> amazon.de, en -> amazon.com,
-   *             es -> amazon.es (gleiche ASIN). "" = "Erscheint …".
+   *             es -> amazon.es (gleiche ASIN). "" = "Erscheint …" statt Button.
+   * Leer gelassene EN/ES-Texte zeigen automatisch den deutschen Text.
    */
   series: [
     {
-      name: {
-        de: "Glashimmel-Trilogie",
-        en: "Glashimmel Trilogy",
-        es: "Trilogía Glashimmel",
-      },
+      id: "glashimmel",
+      name: { de: "Glashimmel-Trilogie", en: "Glashimmel Trilogy", es: "Trilogía Glashimmel" },
+      genre: { de: "Science-Fiction / Steampunk", en: "Science fiction / Steampunk", es: "Ciencia ficción / Steampunk" },
+      description: { de: "", en: "", es: "" },
+      cover: "glashimmel-reihe.jpg",
       amazon: {
         de: "https://www.amazon.de/dp/B0HQX26BKC",
         en: "https://www.amazon.com/dp/B0HQX26BKC",
@@ -83,8 +88,9 @@ window.SITE_CONFIG = {
       },
       books: [
         {
-          // ASIN B0HQN1CBBJ
+          // Band 1 – ASIN B0HQN1CBBJ
           title: { de: "Glashimmel – Band 1", en: "Glashimmel – Book 1", es: "Glashimmel – Libro 1" },
+          subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "glashimmel-band1.jpg",
           release: { de: "", en: "", es: "" },
@@ -95,8 +101,9 @@ window.SITE_CONFIG = {
           },
         },
         {
-          // ASIN B0HQPQD2PC
+          // Band 2 – ASIN B0HQPQD2PC
           title: { de: "Glashimmel – Band 2", en: "Glashimmel – Book 2", es: "Glashimmel – Libro 2" },
+          subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "glashimmel-band2.jpg",
           release: { de: "", en: "", es: "" },
@@ -107,8 +114,9 @@ window.SITE_CONFIG = {
           },
         },
         {
-          // ASIN B0HQX3WCRM
+          // Band 3 – ASIN B0HQX3WCRM
           title: { de: "Glashimmel – Band 3", en: "Glashimmel – Book 3", es: "Glashimmel – Libro 3" },
+          subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "glashimmel-band3.jpg",
           release: { de: "", en: "", es: "" },
@@ -116,6 +124,56 @@ window.SITE_CONFIG = {
             de: "https://www.amazon.de/dp/B0HQX3WCRM",
             en: "https://www.amazon.com/dp/B0HQX3WCRM",
             es: "https://www.amazon.es/dp/B0HQX3WCRM",
+          },
+        },
+      ],
+    },
+    {
+      id: "kino",
+      name: { de: "Kino-Reihe", en: "Kino Series", es: "Serie Kino" },
+      genre: { de: "Steampunk / Urban Fantasy", en: "Steampunk / Urban fantasy", es: "Steampunk / Fantasía urbana" },
+      description: { de: "", en: "", es: "" },
+      cover: "kino-reihe.jpg",
+      // Reihen-Link bei Amazon, sobald vorhanden (z. B. https://www.amazon.de/dp/ASIN)
+      amazon: { de: "", en: "", es: "" },
+      books: [
+        {
+          // Band 1 – ASIN B0HV877KX6
+          title: { de: "Kino – Band 1", en: "Kino – Book 1", es: "Kino – Libro 1" },
+          subtitle: { de: "", en: "", es: "" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "kino-band1.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HV877KX6",
+            en: "https://www.amazon.com/dp/B0HV877KX6",
+            es: "https://www.amazon.es/dp/B0HV877KX6",
+          },
+        },
+        {
+          // Band 2 – ASIN B0HTKFNYBJ
+          title: { de: "Kino – Band 2", en: "Kino – Book 2", es: "Kino – Libro 2" },
+          subtitle: { de: "", en: "", es: "" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "kino-band2.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HTKFNYBJ",
+            en: "https://www.amazon.com/dp/B0HTKFNYBJ",
+            es: "https://www.amazon.es/dp/B0HTKFNYBJ",
+          },
+        },
+        {
+          // Band 3 – ASIN B0HVFPH37K
+          title: { de: "Kino – Band 3", en: "Kino – Book 3", es: "Kino – Libro 3" },
+          subtitle: { de: "", en: "", es: "" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "kino-band3.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HVFPH37K",
+            en: "https://www.amazon.com/dp/B0HVFPH37K",
+            es: "https://www.amazon.es/dp/B0HVFPH37K",
           },
         },
       ],

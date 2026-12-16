@@ -1,7 +1,2 @@
-Hier kommen Buchcover und Autorenfoto hinein (JPG, Cover im Format 2:3, z. B. 800x1200 px).
-Erwartete Cover-Dateinamen (so in assets/config.js eingetragen):
-  glashimmel-band1.jpg
-  glashimmel-band2.jpg
-  glashimmel-band3.jpg
-Solange eine Datei fehlt, zeigt die Seite automatisch ein Platzhalter-Cover.
-Autorenfoto: Datei hochladen und den Namen in config.js bei author.photo eintragen.
+Hier kommt das Autorenfoto hinein (z. B. autor.jpg, quadratisch).
+Dateinamen in assets/config.js bei author.photo eintragen. Buchcover gehören nach assets/covers/.

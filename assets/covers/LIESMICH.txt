@@ -1,0 +1,18 @@
+Buchcover für die Landingpage (JPG, Hochformat 2:3, z. B. 800x1200 px, möglichst unter 300 KB).
+Datei mit genau diesem Namen hier ablegen, dann erscheint sie automatisch.
+Solange eine Datei fehlt, zeigt die Seite ein Platzhalter-Cover.
+
+Glashimmel-Trilogie
+  glashimmel-reihe.jpg   (Reihen-Cover / Sammelbild)
+  glashimmel-band1.jpg
+  glashimmel-band2.jpg
+  glashimmel-band3.jpg
+
+Kino-Reihe
+  kino-reihe.jpg         (Reihen-Cover / Sammelbild)
+  kino-band1.jpg
+  kino-band2.jpg
+  kino-band3.jpg
+
+Andere Namen oder .png/.webp? Dann den Dateinamen in assets/config.js bei "cover" anpassen.
+Keine Bilder direkt von Amazon verlinken.

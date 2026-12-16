@@ -86,6 +86,7 @@
     var n = document.createElement(tag);
     if (attrs) {
       Object.keys(attrs).forEach(function (k) {
+        if (attrs[k] === null || attrs[k] === "") return;
         if (k === "text") n.textContent = attrs[k];
         else if (k === "class") n.className = attrs[k];
         else n.setAttribute(k, attrs[k]);
@@ -180,22 +181,38 @@
   }
 
   // ---------- Bücher ----------
+  // Cover-Bild mit automatischem Platzhalter, solange die Datei fehlt.
+  var COVER_DIR = "../assets/covers/";
+  function coverImage(file, title, seriesName, index) {
+    var fallback = placeholderCover(title, seriesName, index);
+    var img = el("img", {
+      src: file ? COVER_DIR + file : fallback,
+      alt: title,
+      loading: "lazy",
+      width: "400",
+      height: "600",
+      class: file ? "" : "is-placeholder",
+    });
+    img.addEventListener("error", function () {
+      if (img.getAttribute("src") !== fallback) {
+        img.setAttribute("src", fallback);
+        img.classList.add("is-placeholder");
+      }
+    });
+    return img;
+  }
+
   function renderBooks() {
     var root = document.getElementById("books-list");
     if (!root) return;
     var series = CFG.series || [];
     var idx = 0;
-    series.forEach(function (s) {
+    series.forEach(function (s, sIdx) {
       var seriesName = pick(s.name);
       var grid = el("div", { class: "book-grid" });
       (s.books || []).forEach(function (b) {
         var title = pick(b.title);
-        var fallback = placeholderCover(title, seriesName, idx);
-        var coverImg = el("img", { src: b.cover ? "../assets/img/" + b.cover : fallback, alt: title, loading: "lazy", width: "400", height: "600" });
-        // Fehlt die Cover-Datei noch, automatisch Platzhalter zeigen.
-        coverImg.addEventListener("error", function () {
-          if (coverImg.src !== fallback) coverImg.src = fallback;
-        });
+        var subtitle = pick(b.subtitle);
         var amazon = pick(b.amazon);
         var action;
         if (isRealUrl(amazon)) {
@@ -206,9 +223,10 @@
           action = el("span", { class: "badge-soon", text: (t.comingSoon + " " + pick(b.release)).trim() });
         }
         var card = el("article", { class: "book-card" }, [
-          el("div", { class: "book-cover" }, [coverImg]),
+          el("div", { class: "book-cover" }, [coverImage(b.cover, title, seriesName, idx)]),
           el("div", { class: "book-body" }, [
             el("h4", { text: title }),
+            subtitle ? el("p", { class: "book-subtitle", text: subtitle }) : null,
             pick(b.release) ? el("p", { class: "book-release", text: pick(b.release) }) : null,
             pick(b.blurb) ? el("p", { text: pick(b.blurb) }) : null,
             el("div", { class: "book-actions" }, [action]),
@@ -217,18 +235,23 @@
         grid.appendChild(card);
         idx++;
       });
+
       var seriesLink = pick(s.amazon);
-      root.appendChild(
-        el("section", { class: "series" }, [
-          el("div", { class: "series-head" }, [
-            el("h3", { class: "series-title" }, [el("span", { class: "series-label", text: t.series }), seriesName]),
-            isRealUrl(seriesLink)
-              ? el("a", { class: "btn btn-ghost btn-sm", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy })
-              : null,
-          ]),
-          grid,
-        ])
-      );
+      var genre = pick(s.genre);
+      var desc = pick(s.description);
+      var intro = el("div", { class: "series-intro" }, [
+        el("div", { class: "series-cover" }, [coverImage(s.cover, seriesName, t.series, sIdx + 3)]),
+        el("div", { class: "series-text" }, [
+          el("span", { class: "series-label", text: t.series }),
+          el("h3", { class: "series-title", text: seriesName }),
+          genre ? el("p", { class: "series-genre", text: genre }) : null,
+          desc ? el("p", { class: "series-desc", text: desc }) : null,
+          isRealUrl(seriesLink)
+            ? el("a", { class: "btn btn-ghost btn-sm", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy })
+            : null,
+        ]),
+      ]);
+      root.appendChild(el("section", { class: "series", id: s.id ? "series-" + s.id : null }, [intro, grid]));
     });
   }
 
