@@ -22,7 +22,7 @@ window.SITE_CONFIG = {
   showExampleNotice: false,
 
   // Öffentliche Adresse der Seite (ohne / am Ende).
-  siteUrl: "https://robinmassow86-collab.github.io/autor-landingpage",
+  siteUrl: "https://robinmassow.com",
 
   // ---------------------------------------------------------------- AUTOR --
   author: {
@@ -281,47 +281,33 @@ window.SITE_CONFIG = {
 
   // -------------------------------------------------- NEWSLETTER / LESEPROBE --
   /*
-   * Das Formular (Vorname, E-Mail, Datenschutz-Häkchen) ist immer sichtbar.
-   *
-   * provider   – "brevo", "mailerlite" oder "none".
-   *              Bei "none" (oder ohne echte formAction) wird nichts gesendet;
-   *              Besucher sehen dann "Die Anmeldung wird in Kürze freigeschaltet".
-   * formAction – Formular-Adresse deines Newsletter-Tools (pro Sprache möglich,
-   *              z. B. eigene Listen für DE/EN/ES). So findest du sie:
+   * newsletterActionUrl – HIER die Formular-Adresse deines Newsletter-Anbieters
+   * eintragen. Mehr ist nicht nötig: Brevo oder MailerLite wird automatisch
+   * an der Adresse erkannt. Leer = Formular zeigt "wird in Kürze freigeschaltet"
+   * und sendet nichts.
    *   Brevo:      Kontakte -> Formulare -> Formular anlegen (Double-Opt-in!)
    *               -> "Teilen" -> HTML-Code: action="https://XXXX.sibforms.com/serve/XXXX"
    *   MailerLite: Formulare -> Eingebettetes Formular -> HTML-Code:
    *               action="https://assets.mailerlite.com/jsonp/KONTO-ID/forms/FORMULAR-ID/subscribe"
-   * askFirstName   – Vorname-Feld anzeigen (true/false)
-   * firstNameField – Name des Vorname-Felds bei Brevo ("VORNAME" bei deutschem
-   *                  Konto, "FIRSTNAME" bei englischem). MailerLite: automatisch.
-   * directSampleUrl – optionaler direkter Download-Link zur Leseprobe.
+   * Eigene Listen je Sprache? Dann statt "" so schreiben:
+   *   newsletterActionUrl: { de: "https://…", en: "https://…", es: "https://…" },
    */
+  newsletterActionUrl: "",
+
   newsletter: {
-    provider: "none",
-    formAction: {
-      de: "", // z. B. "https://XXXX.sibforms.com/serve/XXXX"
-      en: "",
-      es: "",
-    },
-    askFirstName: true,
+    askFirstName: true, // Vorname-Feld anzeigen (true/false)
+    // Name des Vorname-Felds bei Brevo: "VORNAME" (deutsches Konto) oder
+    // "FIRSTNAME" (englisches Konto). Bei MailerLite egal.
     firstNameField: "VORNAME",
+    // Optional: direkter Download-Link zur Leseprobe. Leer = nur per E-Mail.
     directSampleUrl: "",
   },
 
   // ------------------------------------------------------------ IMPRESSUM --
-  /*
-   * Pflicht in Deutschland (§ 5 DDG): echte, ladungsfähige Anschrift
-   * (kein Postfach) oder eine Impressums-/Adress-Service-Anschrift.
-   */
+  // Wird in Impressum und Datenschutz (DE/EN/ES) eingesetzt.
   legal: {
     fullName: "Robin Massow",
-    street: "Musterstraße 1",
-    zipCity: "12345 Musterstadt",
-    country: "Deutschland",
-    email: "kontakt@example.com",
-    phone: "", // optional
-    responsible: "Robin Massow, Anschrift wie oben",
+    email: "hallo@robinmassow.com",
     privacyDate: "Dezember 2026",
   },
 };

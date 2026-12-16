@@ -387,9 +387,13 @@
     var box = document.getElementById("newsletter-box");
     if (!box) return;
     var nl = CFG.newsletter || {};
-    var provider = (nl.provider || "none").toLowerCase();
-    var action = pickExact(nl.formAction) || pick(nl.formAction);
-    var live = (provider === "brevo" || provider === "mailerlite") && isRealUrl(action);
+    // Formular-Adresse: newsletterActionUrl (neu) oder newsletter.formAction (alt)
+    var action = pickExact(CFG.newsletterActionUrl) || pick(CFG.newsletterActionUrl) || pickExact(nl.formAction) || pick(nl.formAction);
+    var live = isRealUrl(action);
+    // Anbieter automatisch an der Adresse erkennen
+    var provider = (nl.provider && nl.provider !== "none" && nl.provider !== "auto")
+      ? nl.provider.toLowerCase()
+      : /mailerlite/i.test(action) ? "mailerlite" : "brevo";
     var direct = isRealUrl(nl.directSampleUrl) ? nl.directSampleUrl : "";
     var askName = nl.askFirstName !== false;
 
@@ -400,7 +404,7 @@
     var email = el("input", { type: "email", id: "nl-email", name: emailName, required: true, autocomplete: "email", placeholder: t.emailPh });
     var first = askName ? el("input", { type: "text", id: "nl-name", name: nameField, autocomplete: "given-name", placeholder: t.namePh }) : null;
     var consent = el("input", { type: "checkbox", id: "nl-consent", required: true });
-    var privacyHref = (LANG === "de" ? "" : "../de/") + "datenschutz.html#newsletter";
+    var privacyHref = { de: "datenschutz.html", en: "privacy.html", es: "privacidad.html" }[LANG] + "#newsletter";
     var button = el("button", { type: "submit", class: "btn btn-primary", text: t.submit });
     var msg = el("p", { class: "nl-msg", role: "status", "aria-live": "polite" });
 
