@@ -243,7 +243,7 @@
           }
         }
         var card = el("article", { class: "book-card" }, [
-          el("div", { class: "book-cover" }, [coverImage(b.cover, title, seriesName, idx)]),
+          el("div", { class: "book-cover" }, [coverImage(pick(b.cover), title, seriesName, idx)]),
           el("div", { class: "book-body" }, [
             el("h4", { text: title }),
             subtitle ? el("p", { class: "book-subtitle", text: subtitle }) : null,
@@ -260,7 +260,7 @@
       var genre = pick(s.genre);
       var desc = pick(s.description);
       var intro = el("div", { class: "series-intro" }, [
-        el("div", { class: "series-cover" }, [coverImage(s.cover, seriesName, t.series, sIdx + 3)]),
+        el("div", { class: "series-cover" }, [coverImage(pick(s.cover), seriesName, t.series, sIdx + 3)]),
         el("div", { class: "series-text" }, [
           el("span", { class: "series-label", text: t.series }),
           el("h3", { class: "series-title", text: seriesName }),

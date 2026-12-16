@@ -1,18 +1,17 @@
-Buchcover für die Landingpage (JPG, Hochformat 2:3, z. B. 800x1200 px, möglichst unter 300 KB).
-Datei mit genau diesem Namen hier ablegen, dann erscheint sie automatisch.
-Solange eine Datei fehlt, zeigt die Seite ein Platzhalter-Cover.
+Buchcover der Landingpage (JPG, 800 px breit, je unter ca. 200 KB).
+Pro Sprache eine eigene Datei. Fehlt die EN/ES-Datei (Feld in config.js leer), wird das deutsche Cover gezeigt.
+Fehlt eine Datei ganz, erscheint automatisch ein Platzhalter-Cover.
 
-Glashimmel-Trilogie
-  glashimmel-reihe.jpg   (Reihen-Cover / Sammelbild)
-  glashimmel-band1.jpg
-  glashimmel-band2.jpg
-  glashimmel-band3.jpg
+Glashimmel / Glass Sky / Cielo de Cristal
+  glashimmel-band1-de.jpg  glashimmel-band1-en.jpg  glashimmel-band1-es.jpg
+  glashimmel-band2-de.jpg  glashimmel-band2-en.jpg  glashimmel-band2-es.jpg
+  glashimmel-band3-de.jpg  glashimmel-band3-en.jpg  glashimmel-band3-es.jpg
 
-Kino-Reihe
-  kino-reihe.jpg         (Reihen-Cover / Sammelbild)
-  kino-band1.jpg
-  kino-band2.jpg
-  kino-band3.jpg
+Kino
+  kino-band1-de.jpg   (2028 dazu: kino-band1-en.jpg, kino-band1-es.jpg)
+  kino-band2-de.jpg   (2028 dazu: kino-band2-en.jpg, kino-band2-es.jpg)
+  kino-band3-de.jpg   (2028 dazu: kino-band3-en.jpg, kino-band3-es.jpg)
+  -> neue Dateinamen dann in assets/config.js bei cover: { en: "...", es: "..." } eintragen.
 
-Andere Namen oder .png/.webp? Dann den Dateinamen in assets/config.js bei "cover" anpassen.
+Reihenbilder: vorerst Band 1 der jeweiligen Sprache (in config.js änderbar).
 Keine Bilder direkt von Amazon verlinken.
