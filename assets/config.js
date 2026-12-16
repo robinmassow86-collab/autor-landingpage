@@ -56,9 +56,9 @@ window.SITE_CONFIG = {
     },
     // kurzer Einleitungstext
     intro: {
-      de: "Zwei Welten, zwei Reihen: Unter dem Glashimmel wacht eine Kuppel aus Glas über einer zerfallenden Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.",
-      en: "Two worlds, two series: beneath the Glass Sky, a dome of glass watches over a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
-      es: "Dos mundos, dos series: bajo el Cielo de Cristal, una cúpula de vidrio vigila un mundo en ruinas. Y en Kino, tras lentes oxidadas, despierta una segunda ciudad.",
+      de: "Zwei Welten, zwei Reihen: Unter dem Glashimmel, einer endlosen, flachen Ebene aus Glas, liegt eine zerfallende Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.",
+      en: "Two worlds, two series: beneath the Glass Sky, an endless, flat plane of glass, lies a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
+      es: "Dos mundos, dos series: bajo el Cielo de Cristal, una llanura de vidrio infinita y plana, yace un mundo en ruinas. Y en Kino, tras lentes oxidadas, despierta una segunda ciudad.",
     },
     // Hintergrundbild des Kopfbereichs (Datei in assets/covers/), wird stark abgedunkelt.
     backdrop: "glashimmel-band3-de.jpg",
@@ -84,9 +84,9 @@ window.SITE_CONFIG = {
       focus: "50% 72%",
       zoom: 1.3,
       lead: {
-        de: "Über der Welt spannt sich eine Kuppel aus Glas. Darunter: Stahl, Staub und Türme, älter als jede Erinnerung.",
-        en: "A dome of glass arches over the world. Beneath it: steel, dust and towers older than any memory.",
-        es: "Una cúpula de vidrio se extiende sobre el mundo. Debajo: acero, polvo y torres más antiguas que cualquier recuerdo.",
+        de: "Über der Welt liegt ein Himmel aus Glas, glatt und eben bis zum Horizont. Darunter: Stahl, Staub und Türme, älter als jede Erinnerung.",
+        en: "Above the world lies a sky of glass, smooth and flat to the horizon. Beneath it: steel, dust and towers older than any memory.",
+        es: "Sobre el mundo se extiende un cielo de cristal, liso y plano hasta el horizonte. Debajo: acero, polvo y torres más antiguas que cualquier recuerdo.",
       },
       text: {
         de: "Wer hinauf will, muss klettern – Sprosse um Sprosse ins Licht. Doch in den Ruinen regt sich etwas Uraltes, aus Stein und Wurzeln gewachsen. Es atmet nur alle tausend Jahre einmal. Und dieser Atemzug hat begonnen.",
