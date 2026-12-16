@@ -126,12 +126,21 @@ window.SITE_CONFIG = {
 
   // ------------------------------------------------------------- SOCIAL --
   social: {
-    instagram: "",
+    // Profile als vollständige URL; leere Einträge werden nicht angezeigt.
+    // Reihenfolge der Icons ist fest (site.js), hier nur die Links pflegen.
+    instagram: "https://www.instagram.com/robin_massow_autor/",
+    bluesky: "https://bsky.app/profile/robinmassow.bsky.social",
+    mastodon: "https://mastodon.social/@robinmassow",
+    tiktok: "",
+    tumblr: "https://robinmassow.tumblr.com/",
+    facebook: "https://www.facebook.com/profile.php?id=61597556044811",
+    pinterest: "https://www.pinterest.com/robin_massow_autor/",
+    goodreads: "https://www.goodreads.com/user/show/207264304-robin-massow",
     x: "",
-    bluesky: "",
     // Amazon-Autorenseite (alle Bücher)
     amazonAuthorPage: "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks",
   },
+
 
   // true, sobald deine Amazon-Links Partner-/Affiliate-Links sind
   // (zeigt dann den Pflichthinweis "Als Amazon-Partner verdiene ich …").

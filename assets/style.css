@@ -783,6 +783,36 @@ html:not(.is-ready) #hero-worlds {
   margin-top: 1.8rem;
 }
 
+.social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.social-icons a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.social-icons a:hover,
+.social-icons a:focus-visible {
+  color: var(--brass-hi);
+  border-color: var(--brass);
+  background-color: rgba(200, 160, 99, 0.08);
+}
+.social-icons svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
 /* ---------------------------------------------------------------- Footer */
 .site-footer {
   border-top: 1px solid var(--line);
@@ -797,6 +827,23 @@ html:not(.is-ready) #hero-worlds {
   gap: 1rem 2rem;
   align-items: baseline;
 }
+.footer-social {
+  order: 3;
+  width: 100%;
+}
+.footer-social .social-icons {
+  margin-left: -0.6rem;
+}
+.footer-social .social-icons a {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-color: transparent;
+  color: var(--muted);
+}
+.footer-social .social-icons svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
 .footer-links {
   display: flex;
   gap: 1.6rem;
@@ -808,6 +855,7 @@ html:not(.is-ready) #hero-worlds {
   color: var(--brass-hi);
 }
 .amazon-note {
+  order: 4;
   width: 100%;
   font-size: 0.8rem;
 }
