@@ -1307,30 +1307,35 @@
     setupNav();
     window.addEventListener("scroll", queueScroll, { passive: true });
     window.addEventListener("resize", queueScroll, { passive: true });
-    requestAnimationFrame(function () {
+    // is-ready startet die Einblend-Animationen; Fallback, falls rAF (Hintergrund-Tab) ruht
+    var readySet = false;
+    function setReady() {
+      if (readySet) return;
+      readySet = true;
       root.classList.add("is-ready");
-      // 2. Nach dem ersten Bild: restliche Abschnitte aufbauen
-      setTimeout(function () {
-        renderManifest();
-        var chapters = renderWorlds();
-        renderMarquee();
-        renderBooks();
-        renderNewsletter();
-        renderAuthor();
-        setupHeroMotion();
-        setupChapters(chapters);
-        setupReveal();
-        setupMagnetic();
-        setupSound();
-        misc();
-        runScroll();
-        // Sprungmarke (#books usw.) erst jetzt anspringen, da der Inhalt nun steht
-        if (location.hash.length > 1) {
-          var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          if (target) target.scrollIntoView();
-        }
-      }, 0);
-    });
+    }
+    requestAnimationFrame(setReady);
+    setTimeout(setReady, 300);
+    setTimeout(function () {
+      renderManifest();
+      var chapters = renderWorlds();
+      renderMarquee();
+      renderBooks();
+      renderNewsletter();
+      renderAuthor();
+      setupHeroMotion();
+      setupChapters(chapters);
+      setupReveal();
+      setupMagnetic();
+      setupSound();
+      misc();
+      runScroll();
+      // Sprungmarke (#books usw.) erst jetzt anspringen, da der Inhalt nun steht
+      if (location.hash.length > 1) {
+        var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView();
+      }
+    }, 0);
   }
 
   // config.js wird im <head> parallel geladen (window.__cfg); hier warten wir darauf.
