@@ -383,7 +383,26 @@
   // Das Formular ist immer sichtbar. Ist in config.js noch keine Formular-
   // Adresse eingetragen, wird nichts gesendet, sondern eine freundliche
   // "bald verfügbar"-Meldung gezeigt.
+  // Schalter newsletterEnabled (config.js): blendet Leseprobe-/Newsletter-
+  // Bereich, Menüpunkt und die passenden Datenschutz-Abschnitte ein oder aus.
+  function applyNewsletterFlag() {
+    var on = CFG.newsletterEnabled === true;
+    document.querySelectorAll('[data-when="newsletter"]').forEach(function (n) {
+      n.hidden = !on;
+    });
+    document.querySelectorAll('[data-when="no-newsletter"]').forEach(function (n) {
+      n.hidden = on;
+    });
+    var section = document.getElementById("sample");
+    if (section) section.hidden = !on;
+    document.querySelectorAll('[data-requires="sample"]').forEach(function (n) {
+      n.hidden = !on;
+    });
+    return on;
+  }
+
   function renderNewsletter() {
+    if (!applyNewsletterFlag()) return; // Newsletter deaktiviert: nichts bauen, nichts senden
     var box = document.getElementById("newsletter-box");
     if (!box) return;
     var nl = CFG.newsletter || {};

@@ -18,10 +18,10 @@
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-6">
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-7">
   <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
   <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-6" defer></script>
+  <script src="../assets/site.js?v=20261216-7" defer></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -31,7 +31,7 @@
     <nav class="site-nav" id="site-nav">
       <a href="index.html#worlds">Worlds</a>
       <a href="index.html#books">Books</a>
-      <a href="index.html#sample" data-requires="sample">Free sample</a>
+      <a href="index.html#sample" data-requires="sample" hidden>Free sample</a>
       <a href="index.html#author">Author</a>
       <span class="lang-switch caps"><a href="../de/datenschutz.html" data-lang-link="de" hreflang="de">DE</a><a href="../en/privacy.html" data-lang-link="en" hreflang="en">EN</a><a href="../es/privacidad.html" data-lang-link="es" hreflang="es">ES</a></span>
     </nav>
@@ -44,11 +44,12 @@
   <h2>1. Controller</h2>
   <p><span data-cfg="legal.fullName">Robin Massow</span> (pen name <span data-cfg="author.name">M. Robin</span>)<br>Email: <a href="mailto:hallo@robinmassow.com" data-cfg-href="legal.email"><span data-cfg="legal.email">hallo@robinmassow.com</span></a></p>
   <h2>2. Summary</h2>
-  <p>This website sets no cookies, uses no analytics or tracking tools and loads no fonts, scripts or images from third-party servers. Personal data is processed for technical reasons when you visit the site, and when you voluntarily sign up for the free sample or newsletter.</p>
+  <p>This website sets no cookies, uses no analytics or tracking tools and loads no fonts, scripts or images from third-party servers. Personal data is processed for technical reasons when you visit the site<span data-when="newsletter" hidden>, and when you voluntarily sign up for the free sample or newsletter</span>.</p>
   <h2>3. Hosting on GitHub Pages</h2>
   <p>The site is hosted on GitHub Pages, a service of GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you visit, GitHub processes technically necessary data (IP address, date and time, requested page, browser information) in server log files to deliver the site and keep it secure. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in secure and reliable delivery). GitHub is certified under the EU-US Data Privacy Framework; transfers to the USA are based on the European Commission's adequacy decision (Art. 45 GDPR). More: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a>.</p>
   <h2>4. Domain and DNS via Cloudflare</h2>
   <p>The domain robinmassow.com is managed through Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Cloudflare answers your browser's DNS requests. If the Cloudflare proxy is active, traffic to the site is routed through Cloudflare servers, which process your IP address, the time and the requested address to deliver the site quickly and securely (e.g. protection against attacks). Legal basis: Art. 6(1)(f) GDPR. Cloudflare is certified under the EU-US Data Privacy Framework. More: <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare privacy policy</a>.</p>
+  <section data-when="newsletter" hidden>
   <h2 id="newsletter">5. Newsletter and free sample</h2>
   <p>If you sign up for the free sample or newsletter, I process your email address and, if provided, your first name to send you the sample and occasional news about my books. The legal basis is your consent (Art. 6(1)(a) GDPR), which you give by ticking the box in the form.</p>
   <p><strong>Double opt-in:</strong> After submitting, you receive an email with a confirmation link. You are only added once you confirm. The time of sign-up and confirmation and your IP address are stored as proof of consent.</p>
@@ -59,6 +60,11 @@
     <li>MailerLite (UAB "MailerLite", J. Basanavičiaus 15, 03108 Vilnius, Lithuania). <a href="https://www.mailerlite.com/legal/privacy-policy" target="_blank" rel="noopener">MailerLite privacy policy</a></li>
   </ul>
   <p>The provider may record whether emails are opened and links clicked in order to improve delivery; you can object at any time by unsubscribing. As long as no provider is connected on this site, the form does not transmit or store any data.</p>
+  </section>
+  <section data-when="no-newsletter">
+  <h2>5. Newsletter</h2>
+  <p>No newsletter is offered at present. This website does not collect email addresses or any other contact data.</p>
+  </section>
   <h2>6. Links to Amazon</h2>
   <p>Books are sold exclusively via Amazon. This site contains plain links to Amazon; no Amazon content or images are embedded. Data is only transferred when you click a link and open Amazon's site, where Amazon's privacy policy applies. If links are Amazon Associates affiliate links, Amazon can tell that you came from this site; no personal data is passed on to me.</p>
   <h2>7. Language choice in your browser</h2>

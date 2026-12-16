@@ -18,10 +18,10 @@
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-6">
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-7">
   <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
   <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-6" defer></script>
+  <script src="../assets/site.js?v=20261216-7" defer></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -31,7 +31,7 @@
     <nav class="site-nav" id="site-nav">
       <a href="index.html#worlds">Mundos</a>
       <a href="index.html#books">Libros</a>
-      <a href="index.html#sample" data-requires="sample">Muestra</a>
+      <a href="index.html#sample" data-requires="sample" hidden>Muestra</a>
       <a href="index.html#author">Autor</a>
       <span class="lang-switch caps"><a href="../de/datenschutz.html" data-lang-link="de" hreflang="de">DE</a><a href="../en/privacy.html" data-lang-link="en" hreflang="en">EN</a><a href="../es/privacidad.html" data-lang-link="es" hreflang="es">ES</a></span>
     </nav>
@@ -44,11 +44,12 @@
   <h2>1. Responsable</h2>
   <p><span data-cfg="legal.fullName">Robin Massow</span> (seudónimo <span data-cfg="author.name">M. Robin</span>)<br>Correo electrónico: <a href="mailto:hallo@robinmassow.com" data-cfg-href="legal.email"><span data-cfg="legal.email">hallo@robinmassow.com</span></a></p>
   <h2>2. Resumen</h2>
-  <p>Este sitio web no utiliza cookies ni herramientas de análisis o seguimiento, y no carga fuentes, scripts ni imágenes de servidores de terceros. Se tratan datos personales por motivos técnicos al visitar la página y cuando te suscribes voluntariamente a la muestra gratuita o al boletín.</p>
+  <p>Este sitio web no utiliza cookies ni herramientas de análisis o seguimiento, y no carga fuentes, scripts ni imágenes de servidores de terceros. Se tratan datos personales por motivos técnicos al visitar la página<span data-when="newsletter" hidden> y cuando te suscribes voluntariamente a la muestra gratuita o al boletín</span>.</p>
   <h2>3. Alojamiento en GitHub Pages</h2>
   <p>El sitio está alojado en GitHub Pages, un servicio de GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, EE. UU. Al visitarlo, GitHub trata datos técnicamente necesarios (dirección IP, fecha y hora, página solicitada, información del navegador) en archivos de registro para entregar el sitio y garantizar su seguridad. Base jurídica: art. 6.1.f RGPD (interés legítimo en una entrega segura y fiable). GitHub está certificado en el Marco de Privacidad de Datos UE-EE. UU.; la transferencia se basa en la decisión de adecuación de la Comisión Europea (art. 45 RGPD). Más información: <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaración de privacidad de GitHub</a>.</p>
   <h2>4. Dominio y DNS a través de Cloudflare</h2>
   <p>El dominio robinmassow.com se gestiona a través de Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, EE. UU. Cloudflare responde a las consultas DNS de tu navegador. Si el proxy de Cloudflare está activo, el tráfico pasa por servidores de Cloudflare, que tratan tu dirección IP, la hora y la dirección solicitada para entregar el sitio de forma rápida y segura (p. ej., protección frente a ataques). Base jurídica: art. 6.1.f RGPD. Cloudflare está certificado en el Marco de Privacidad de Datos UE-EE. UU. Más información: <a href="https://www.cloudflare.com/es-es/privacypolicy/" target="_blank" rel="noopener">política de privacidad de Cloudflare</a>.</p>
+  <section data-when="newsletter" hidden>
   <h2 id="newsletter">5. Boletín y muestra gratuita</h2>
   <p>Si te suscribes a la muestra gratuita o al boletín, trato tu dirección de correo electrónico y, si lo indicas, tu nombre para enviarte la muestra y novedades ocasionales sobre mis libros. La base jurídica es tu consentimiento (art. 6.1.a RGPD), que otorgas marcando la casilla del formulario.</p>
   <p><strong>Doble confirmación (double opt-in):</strong> tras enviar el formulario recibirás un correo con un enlace de confirmación. Solo quedarás suscrito después de confirmar. Se guardan la fecha de suscripción y confirmación y tu dirección IP como prueba del consentimiento.</p>
@@ -59,6 +60,11 @@
     <li>MailerLite (UAB «MailerLite», J. Basanavičiaus 15, 03108 Vilna, Lituania). <a href="https://www.mailerlite.com/legal/privacy-policy" target="_blank" rel="noopener">política de privacidad de MailerLite</a></li>
   </ul>
   <p>El proveedor puede registrar si se abren los correos y se hace clic en los enlaces para mejorar los envíos; puedes oponerte en cualquier momento dándote de baja. Mientras no haya ningún proveedor conectado en esta página, el formulario no transmite ni guarda ningún dato.</p>
+  </section>
+  <section data-when="no-newsletter">
+  <h2>5. Boletín</h2>
+  <p>Actualmente no se ofrece ningún boletín. Este sitio web no recoge direcciones de correo electrónico ni otros datos de contacto.</p>
+  </section>
   <h2>6. Enlaces a Amazon</h2>
   <p>Los libros se venden exclusivamente a través de Amazon. Esta página contiene enlaces simples a Amazon; no se integra contenido ni imágenes de Amazon. Solo se transfieren datos cuando haces clic en un enlace y abres la página de Amazon, donde se aplica su política de privacidad. Si los enlaces son de afiliado del Programa de Afiliados de Amazon, Amazon puede saber que vienes de esta página; a mí no se me transmiten datos personales.</p>
   <h2>7. Elección de idioma en el navegador</h2>

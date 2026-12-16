@@ -18,10 +18,10 @@
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-6">
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-7">
   <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
   <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-6" defer></script>
+  <script src="../assets/site.js?v=20261216-7" defer></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -31,7 +31,7 @@
     <nav class="site-nav" id="site-nav">
       <a href="#worlds">Welten</a>
       <a href="#books">Bücher</a>
-      <a href="#sample" data-requires="sample">Leseprobe</a>
+      <a href="#sample" data-requires="sample" hidden>Leseprobe</a>
       <a href="#author">Autor</a>
       <span class="lang-switch caps"><a href="../de/" data-lang-link="de" hreflang="de">DE</a><a href="../en/" data-lang-link="en" hreflang="en">EN</a><a href="../es/" data-lang-link="es" hreflang="es">ES</a></span>
     </nav>
@@ -74,7 +74,7 @@
     </div>
   </section>
 
-  <section class="section" id="sample">
+  <section class="section" id="sample" hidden>
     <div class="wrap sample-inner">
       <div>
         <span class="caps">Kostenlose Leseprobe</span>

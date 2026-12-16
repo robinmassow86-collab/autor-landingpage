@@ -18,10 +18,10 @@
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-6">
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-7">
   <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
   <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-6" defer></script>
+  <script src="../assets/site.js?v=20261216-7" defer></script>
 </head>
 <body id="top">
 <header class="site-header">
@@ -31,7 +31,7 @@
     <nav class="site-nav" id="site-nav">
       <a href="index.html#worlds">Welten</a>
       <a href="index.html#books">Bücher</a>
-      <a href="index.html#sample" data-requires="sample">Leseprobe</a>
+      <a href="index.html#sample" data-requires="sample" hidden>Leseprobe</a>
       <a href="index.html#author">Autor</a>
       <span class="lang-switch caps"><a href="../de/datenschutz.html" data-lang-link="de" hreflang="de">DE</a><a href="../en/privacy.html" data-lang-link="en" hreflang="en">EN</a><a href="../es/privacidad.html" data-lang-link="es" hreflang="es">ES</a></span>
     </nav>
@@ -43,11 +43,12 @@
   <h2>1. Verantwortlicher</h2>
   <p><span data-cfg="legal.fullName">Robin Massow</span> (Pseudonym <span data-cfg="author.name">M. Robin</span>)<br>E-Mail: <a href="mailto:hallo@robinmassow.com" data-cfg-href="legal.email"><span data-cfg="legal.email">hallo@robinmassow.com</span></a></p>
   <h2>2. Kurzfassung</h2>
-  <p>Diese Website setzt keine Cookies, verwendet keine Analyse- oder Tracking-Werkzeuge und lädt keine Schriftarten, Skripte oder Bilder von fremden Servern. Personenbezogene Daten werden technisch bedingt beim Aufruf der Seite verarbeitet sowie dann, wenn du dich freiwillig für die Leseprobe bzw. den Newsletter anmeldest.</p>
+  <p>Diese Website setzt keine Cookies, verwendet keine Analyse- oder Tracking-Werkzeuge und lädt keine Schriftarten, Skripte oder Bilder von fremden Servern. Personenbezogene Daten werden technisch bedingt beim Aufruf der Seite verarbeitet<span data-when="newsletter" hidden> sowie dann, wenn du dich freiwillig für die Leseprobe bzw. den Newsletter anmeldest</span>.</p>
   <h2>3. Hosting über GitHub Pages</h2>
   <p>Die Website wird bei GitHub Pages gehostet, einem Dienst der GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten (IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser-Informationen) in Server-Logfiles, um die Seite auszuliefern und die Sicherheit zu gewährleisten. Rechtsgrundlage ist Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO (berechtigtes Interesse an einer sicheren, zuverlässigen Bereitstellung). GitHub ist unter dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission (Art.&nbsp;45 DSGVO). Mehr: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
   <h2>4. Domain und DNS über Cloudflare</h2>
   <p>Die Domain robinmassow.com wird über Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA verwaltet. Cloudflare beantwortet die DNS-Anfragen deines Browsers. Sofern der Cloudflare-Proxy aktiv ist, wird der Datenverkehr zur Website über Server von Cloudflare geleitet; dabei werden IP-Adresse, Zeitpunkt und angeforderte Adresse verarbeitet, um die Seite schnell und sicher (z.&nbsp;B. Schutz vor Angriffen) auszuliefern. Rechtsgrundlage ist Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO. Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert. Mehr: <a href="https://www.cloudflare.com/de-de/privacypolicy/" target="_blank" rel="noopener">Datenschutzerklärung von Cloudflare</a>.</p>
+  <section data-when="newsletter" hidden>
   <h2 id="newsletter">5. Newsletter und kostenlose Leseprobe</h2>
   <p>Wenn du dich für die Leseprobe bzw. den Newsletter anmeldest, verarbeite ich deine E-Mail-Adresse und – falls angegeben – deinen Vornamen, um dir die Leseprobe und gelegentlich Neuigkeiten zu meinen Büchern zu senden. Rechtsgrundlage ist deine Einwilligung (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;a DSGVO), die du über das Häkchen im Formular erteilst.</p>
   <p><strong>Double-Opt-in:</strong> Nach dem Absenden erhältst du eine E-Mail mit einem Bestätigungslink. Erst nach der Bestätigung wirst du eingetragen. Zeitpunkt der Anmeldung und Bestätigung sowie die IP-Adresse werden gespeichert, um die Einwilligung nachweisen zu können.</p>
@@ -58,6 +59,11 @@
     <li>MailerLite (UAB „MailerLite“, J. Basanavičiaus 15, 03108 Vilnius, Litauen). <a href="https://www.mailerlite.com/legal/privacy-policy" target="_blank" rel="noopener">Datenschutzerklärung von MailerLite</a></li>
   </ul>
   <p>Der Anbieter kann auswerten, ob E-Mails geöffnet und Links angeklickt werden, um den Versand zu verbessern. Auch dem kannst du jederzeit durch Abmeldung widersprechen. Solange auf dieser Seite noch kein Anbieter angebunden ist, werden über das Formular keine Daten übertragen oder gespeichert.</p>
+  </section>
+  <section data-when="no-newsletter">
+  <h2>5. Newsletter</h2>
+  <p>Ein Newsletter wird derzeit nicht angeboten. Über diese Website werden keine E-Mail-Adressen oder sonstigen Kontaktdaten erhoben.</p>
+  </section>
   <h2>6. Links zu Amazon</h2>
   <p>Die Bücher werden ausschließlich über Amazon verkauft. Diese Seite enthält dazu einfache Links zu Amazon; es werden keine Inhalte oder Bilder von Amazon eingebettet. Daten werden erst übertragen, wenn du einen Link anklickst und die Amazon-Seite öffnest; dort gilt die Datenschutzerklärung von Amazon. Sind Links Partnerlinks des Amazon-Partnerprogramms, kann Amazon nach dem Klick erkennen, dass du von dieser Seite kommst; mir werden dabei keine personenbezogenen Daten übermittelt.</p>
   <h2>7. Sprachauswahl im Browser</h2>

@@ -281,6 +281,17 @@ window.SITE_CONFIG = {
 
   // -------------------------------------------------- NEWSLETTER / LESEPROBE --
   /*
+   * newsletterEnabled – Hauptschalter.
+   *   false = Bereich "Kostenlose Leseprobe", Menüpunkt und Newsletter-Formular
+   *           sind komplett ausgeblendet; es wird nichts gesendet. Die
+   *           Datenschutzerklärung zeigt dann "Ein Newsletter wird derzeit nicht
+   *           angeboten".
+   *   true  = alles wieder sichtbar (dann newsletterActionUrl eintragen und im
+   *           Impressum eine ladungsfähige Anschrift ergänzen).
+   */
+  newsletterEnabled: false,
+
+  /*
    * newsletterActionUrl – HIER die Formular-Adresse deines Newsletter-Anbieters
    * eintragen. Mehr ist nicht nötig: Brevo oder MailerLite wird automatisch
    * an der Adresse erkannt. Leer = Formular zeigt "wird in Kürze freigeschaltet"
