@@ -24,6 +24,11 @@
       toSeries: "Zu den Büchern",
       world: "Welt",
       authorPage: "Alle Bücher bei Amazon",
+      firstName: "Vorname (optional)",
+      emailPh: "name@beispiel.de",
+      namePh: "z. B. Alex",
+      soonThanks: "Danke für dein Interesse! Die Anmeldung zur Leseprobe wird in Kürze freigeschaltet. Deine Adresse wurde noch nicht gespeichert – schau bald wieder vorbei.",
+      sending: "Wird gesendet …",
       email: "Deine E-Mail-Adresse",
       submit: "Leseprobe anfordern",
       consent: "Ich möchte den Newsletter mit der kostenlosen Leseprobe und Neuigkeiten zu den Büchern erhalten. Abmeldung jederzeit möglich. Hinweise in der",
@@ -46,6 +51,11 @@
       toSeries: "See the books",
       world: "World",
       authorPage: "All books on Amazon",
+      firstName: "First name (optional)",
+      emailPh: "name@example.com",
+      namePh: "e.g. Alex",
+      soonThanks: "Thank you for your interest! Sign-up for the free sample opens very soon. Your address has not been stored yet – please check back shortly.",
+      sending: "Sending …",
       email: "Your email address",
       submit: "Get the free sample",
       consent: "I want to receive the newsletter with the free sample and news about the books. Unsubscribe at any time. Details in the",
@@ -68,6 +78,11 @@
       toSeries: "Ver los libros",
       world: "Mundo",
       authorPage: "Todos los libros en Amazon",
+      firstName: "Nombre (opcional)",
+      emailPh: "nombre@ejemplo.es",
+      namePh: "p. ej. Alex",
+      soonThanks: "¡Gracias por tu interés! La suscripción para la muestra gratuita se activará muy pronto. Tu dirección aún no se ha guardado; vuelve a visitarnos en breve.",
+      sending: "Enviando …",
       email: "Tu correo electrónico",
       submit: "Recibir la muestra gratis",
       consent: "Quiero recibir el boletín con la muestra gratuita y novedades sobre los libros. Puedo darme de baja en cualquier momento. Más información en la",
@@ -365,83 +380,90 @@
   }
 
   // ---------- Leseprobe / Newsletter ----------
+  // Das Formular ist immer sichtbar. Ist in config.js noch keine Formular-
+  // Adresse eingetragen, wird nichts gesendet, sondern eine freundliche
+  // "bald verfügbar"-Meldung gezeigt.
   function renderNewsletter() {
-    var section = document.getElementById("sample");
     var box = document.getElementById("newsletter-box");
-    if (!section || !box) return;
+    if (!box) return;
     var nl = CFG.newsletter || {};
     var provider = (nl.provider || "none").toLowerCase();
     var action = pickExact(nl.formAction) || pick(nl.formAction);
-    var hasForm = (provider === "brevo" || provider === "mailerlite") && isRealUrl(action);
+    var live = (provider === "brevo" || provider === "mailerlite") && isRealUrl(action);
     var direct = isRealUrl(nl.directSampleUrl) ? nl.directSampleUrl : "";
-
-    if (!hasForm && !direct) {
-      // Nichts eingerichtet: Abschnitt und Menüpunkt ausblenden.
-      section.hidden = true;
-      document.querySelectorAll('[data-requires="sample"]').forEach(function (n) {
-        n.hidden = true;
-      });
-      return;
-    }
-
-    if (direct) {
-      box.appendChild(el("p", {}, [el("a", { class: "btn btn-quiet", href: direct, target: "_blank", rel: "noopener", text: t.direct })]));
-    }
-    if (!hasForm) return;
+    var askName = nl.askFirstName !== false;
 
     var iframeName = "nl-target";
-    var iframe = el("iframe", { name: iframeName, title: "newsletter", hidden: true, tabindex: "-1" });
-    var input = el("input", {
-      type: "email",
-      name: provider === "brevo" ? "EMAIL" : "fields[email]",
-      required: true,
-      autocomplete: "email",
-      placeholder: t.email,
-      "aria-label": t.email,
-    });
+    var emailName = provider === "mailerlite" ? "fields[email]" : "EMAIL";
+    var nameField = provider === "mailerlite" ? "fields[name]" : nl.firstNameField || "VORNAME";
+
+    var email = el("input", { type: "email", id: "nl-email", name: emailName, required: true, autocomplete: "email", placeholder: t.emailPh });
+    var first = askName ? el("input", { type: "text", id: "nl-name", name: nameField, autocomplete: "given-name", placeholder: t.namePh }) : null;
     var consent = el("input", { type: "checkbox", id: "nl-consent", required: true });
-    var privacyLink = el("a", { href: LANG === "de" ? "datenschutz.html" : "../de/datenschutz.html", text: t.privacy });
+    var privacyHref = (LANG === "de" ? "" : "../de/") + "datenschutz.html#newsletter";
+    var button = el("button", { type: "submit", class: "btn btn-primary", text: t.submit });
     var msg = el("p", { class: "nl-msg", role: "status", "aria-live": "polite" });
+
     var hidden = [];
-    if (provider === "brevo") {
+    if (live && provider === "brevo") {
       hidden.push(el("input", { type: "hidden", name: "OPT_IN", value: "1" }));
       hidden.push(el("input", { type: "hidden", name: "locale", value: LANG }));
       hidden.push(el("input", { type: "hidden", name: "html_type", value: "simple" }));
       hidden.push(el("input", { type: "text", name: "email_address_check", value: "", class: "hp", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" }));
-    } else {
+    } else if (live) {
       hidden.push(el("input", { type: "hidden", name: "ml-submit", value: "1" }));
       hidden.push(el("input", { type: "hidden", name: "anticsrf", value: "true" }));
     }
-    var form = el("form", { class: "nl-form", method: "POST", action: action, target: iframeName, novalidate: true }, [
-      el("div", { class: "nl-row" }, [input, el("button", { type: "submit", class: "btn btn-primary", text: t.submit })]),
-      el("label", { for: "nl-consent", class: "nl-consent" }, [consent, el("span", {}, [t.consent + " ", privacyLink, "."])]),
-    ].concat(hidden));
+
+    var form = el(
+      "form",
+      { class: "nl-form", method: "POST", action: live ? action : null, target: live ? iframeName : null, novalidate: true },
+      [
+        first ? el("label", { class: "field" }, [el("span", { class: "field-label", text: t.firstName }), first]) : null,
+        el("label", { class: "field" }, [el("span", { class: "field-label", text: t.email }), email]),
+        el("label", { for: "nl-consent", class: "nl-consent" }, [
+          consent,
+          el("span", {}, [t.consent + " ", el("a", { href: privacyHref, text: t.privacy }), "."]),
+        ]),
+        el("div", { class: "nl-submit" }, [button]),
+      ].concat(hidden)
+    );
+
     form.addEventListener("submit", function (e) {
       msg.textContent = "";
       msg.className = "nl-msg";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value)) {
+      var fail = function (text, focusEl) {
         e.preventDefault();
-        msg.textContent = t.needEmail;
+        msg.textContent = text;
         msg.classList.add("err");
-        input.focus();
+        focusEl.focus();
+      };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) return fail(t.needEmail, email);
+      if (!consent.checked) return fail(t.needConsent, consent);
+
+      if (!live) {
+        // Noch kein Newsletter-Tool eingetragen: nichts senden, nur Hinweis.
+        e.preventDefault();
+        form.hidden = true;
+        msg.textContent = t.soonThanks;
+        msg.classList.add("ok");
         return;
       }
-      if (!consent.checked) {
-        e.preventDefault();
-        msg.textContent = t.needConsent;
-        msg.classList.add("err");
-        consent.focus();
-        return;
-      }
+      button.disabled = true;
+      button.textContent = t.sending;
       setTimeout(function () {
         form.hidden = true;
         msg.textContent = t.success;
         msg.classList.add("ok");
-      }, 400);
+      }, 600);
     });
+
     box.appendChild(form);
     box.appendChild(msg);
-    box.appendChild(iframe);
+    if (live) box.appendChild(el("iframe", { name: iframeName, title: "newsletter", hidden: true, tabindex: "-1" }));
+    if (direct) {
+      box.appendChild(el("p", { class: "nl-direct" }, [el("a", { class: "link-arrow", href: direct, target: "_blank", rel: "noopener", text: t.direct })]));
+    }
   }
 
   // ---------- Autor ----------

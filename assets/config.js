@@ -281,24 +281,31 @@ window.SITE_CONFIG = {
 
   // -------------------------------------------------- NEWSLETTER / LESEPROBE --
   /*
-   * provider: "brevo", "mailerlite" oder "none".
-   * Bei "none" (und ohne directSampleUrl) wird der Abschnitt "Leseprobe"
-   * samt Menüpunkt komplett ausgeblendet.
+   * Das Formular (Vorname, E-Mail, Datenschutz-Häkchen) ist immer sichtbar.
    *
-   * formAction finden:
-   *  Brevo:      Kontakte -> Formulare -> Formular anlegen (Double-Opt-in!)
-   *              -> "Teilen" -> HTML-Code: action="https://XXXX.sibforms.com/serve/XXXX"
-   *  MailerLite: Formulare -> Eingebettetes Formular -> HTML-Code:
-   *              action="https://assets.mailerlite.com/jsonp/KONTO-ID/forms/FORMULAR-ID/subscribe"
+   * provider   – "brevo", "mailerlite" oder "none".
+   *              Bei "none" (oder ohne echte formAction) wird nichts gesendet;
+   *              Besucher sehen dann "Die Anmeldung wird in Kürze freigeschaltet".
+   * formAction – Formular-Adresse deines Newsletter-Tools (pro Sprache möglich,
+   *              z. B. eigene Listen für DE/EN/ES). So findest du sie:
+   *   Brevo:      Kontakte -> Formulare -> Formular anlegen (Double-Opt-in!)
+   *               -> "Teilen" -> HTML-Code: action="https://XXXX.sibforms.com/serve/XXXX"
+   *   MailerLite: Formulare -> Eingebettetes Formular -> HTML-Code:
+   *               action="https://assets.mailerlite.com/jsonp/KONTO-ID/forms/FORMULAR-ID/subscribe"
+   * askFirstName   – Vorname-Feld anzeigen (true/false)
+   * firstNameField – Name des Vorname-Felds bei Brevo ("VORNAME" bei deutschem
+   *                  Konto, "FIRSTNAME" bei englischem). MailerLite: automatisch.
+   * directSampleUrl – optionaler direkter Download-Link zur Leseprobe.
    */
   newsletter: {
     provider: "none",
     formAction: {
-      de: "https://XXXX.sibforms.com/serve/BEISPIEL-DE",
-      en: "https://XXXX.sibforms.com/serve/BEISPIEL-EN",
-      es: "https://XXXX.sibforms.com/serve/BEISPIEL-ES",
+      de: "", // z. B. "https://XXXX.sibforms.com/serve/XXXX"
+      en: "",
+      es: "",
     },
-    // Optional: Direkter Download-Link zur Leseprobe. Leer = nur per Newsletter.
+    askFirstName: true,
+    firstNameField: "VORNAME",
     directSampleUrl: "",
   },
 

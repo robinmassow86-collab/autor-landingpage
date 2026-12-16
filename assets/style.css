@@ -656,30 +656,58 @@ html:not(.is-ready) #hero-worlds {
   color: var(--ink-soft);
   margin-top: 1.2rem;
 }
-.nl-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+.nl-form {
+  display: grid;
+  gap: 1.3rem;
 }
-.nl-row input[type="email"] {
-  flex: 1 1 240px;
-  min-width: 0;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.field-label {
+  font-family: var(--caps);
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field input {
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--ink);
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--line-strong);
-  padding: 0.7rem 0.1rem;
+  border-radius: 0;
+  padding: 0.55rem 0.1rem;
+  transition: border-color 0.2s ease;
 }
-.nl-row input[type="email"]:focus {
+.field input::placeholder {
+  color: rgba(150, 139, 119, 0.55);
+}
+.field input:focus {
   outline: none;
   border-bottom-color: var(--brass);
+}
+.nl-submit {
+  margin-top: 0.4rem;
+}
+.nl-submit .btn {
+  width: 100%;
+  padding: 1.05rem 1.5rem;
+}
+.nl-submit .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.nl-direct {
+  margin-top: 1.4rem;
 }
 .nl-consent {
   display: flex;
   gap: 0.7rem;
-  margin-top: 1.1rem;
+  cursor: pointer;
   font-size: 0.95rem;
   line-height: 1.45;
   color: var(--muted);
@@ -696,7 +724,11 @@ html:not(.is-ready) #hero-worlds {
   color: #e59a84;
 }
 .nl-msg.ok {
-  color: var(--brass-hi);
+  color: var(--ink);
+  border-left: 2px solid var(--brass);
+  padding: 0.6rem 0 0.6rem 1.1rem;
+  font-size: 1.15rem;
+  font-style: italic;
 }
 .hp {
   position: absolute !important;
