@@ -3,7 +3,8 @@
  *  ZENTRALE KONFIGURATION DER AUTOREN-LANDINGPAGE
  * ============================================================================
  *  Nur diese Datei musst du anpassen. Alle Seiten (DE/EN/ES, Impressum,
- *  Datenschutz) lesen ihre Daten von hier.
+ *  Datenschutz) lesen ihre Daten von hier. Sie wird bei jedem Seitenaufruf
+ *  frisch geladen; nach dem Speichern dauert es bei GitHub Pages ca. 1–10 Min.
  *
  *  Regeln:
  *   - Texte stehen in Anführungszeichen "…". Ein Anführungszeichen im Text
