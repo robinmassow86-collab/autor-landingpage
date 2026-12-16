@@ -20,7 +20,7 @@ window.SITE_CONFIG = {
 
   // Öffentliche Adresse der Seite (ohne / am Ende). Wird für Links zwischen
   // den Sprachen genutzt. Beispiel GitHub Pages: https://NUTZERNAME.github.io/REPONAME
-  siteUrl: "https://robinmassow86-collab.github.io/buch-marketing-agent",
+  siteUrl: "https://robinmassow86-collab.github.io/autor-landingpage",
 
   author: {
     // Dein Autorenname / Pseudonym, so wie er auf den Büchern steht.
