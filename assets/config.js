@@ -63,16 +63,18 @@ window.SITE_CONFIG = {
    *   genre       – Genre-Zeile je Sprache ("" = ausgeblendet)
    *   description – kurzer Text zur Reihe je Sprache ("" = ausgeblendet)
    *   cover       – Reihen-Cover, Dateiname in assets/covers/
-   *   amazon      – Link zur ganzen Reihe je Sprache ("" = kein Button)
+   *   amazon      – Link zur ganzen Reihe je Sprache ("" = kein Button in dieser Sprache)
    * Pro Buch:
    *   title / subtitle – je Sprache (subtitle "" = ausgeblendet)
    *   blurb   – Klappentext / Kurzbeschreibung je Sprache ("" = ausgeblendet)
    *   cover   – Dateiname in assets/covers/ (JPG, Format 2:3, z. B. 800x1200).
    *             Fehlt die Datei noch, erscheint automatisch ein Platzhalter-Cover.
    *   release – Erscheinungstermin je Sprache ("" = ausgeblendet)
-   *   amazon  – Kauf-Link je Sprache: de -> amazon.de, en -> amazon.com,
-   *             es -> amazon.es (gleiche ASIN). "" = "Erscheint …" statt Button.
-   * Leer gelassene EN/ES-Texte zeigen automatisch den deutschen Text.
+   *   amazon  – Kauf-Link der Ausgabe in dieser Sprache (eigene ASIN je Sprache).
+   *             "" = Ausgabe noch nicht da: Die Seite zeigt "Erscheint <release>"
+   *             und auf EN/ES zusätzlich den Button zur deutschen Ausgabe.
+   * Leer gelassene EN/ES-Texte zeigen automatisch den deutschen Text
+   * (Links nicht: dort gilt nur der Link der jeweiligen Sprache).
    */
   series: [
     {
@@ -83,12 +85,12 @@ window.SITE_CONFIG = {
       cover: "glashimmel-reihe.jpg",
       amazon: {
         de: "https://www.amazon.de/dp/B0HQX26BKC",
-        en: "https://www.amazon.com/dp/B0HQX26BKC",
-        es: "https://www.amazon.es/dp/B0HQX26BKC",
+        en: "", // Reihen-Link der englischen Ausgabe, sobald vorhanden
+        es: "", // Reihen-Link der spanischen Ausgabe, sobald vorhanden
       },
       books: [
         {
-          // Band 1 – ASIN B0HQN1CBBJ
+          // Band 1 – ASIN DE B0HQN1CBBJ
           title: { de: "Glashimmel – Band 1", en: "Glashimmel – Book 1", es: "Glashimmel – Libro 1" },
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
@@ -96,12 +98,12 @@ window.SITE_CONFIG = {
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQN1CBBJ",
-            en: "https://www.amazon.com/dp/B0HQN1CBBJ",
-            es: "https://www.amazon.es/dp/B0HQN1CBBJ",
+            en: "https://www.amazon.es/dp/B0HRV674WR", // englische Ausgabe (ASIN B0HRV674WR)
+            es: "https://www.amazon.es/dp/B0HSRQCB86", // spanische Ausgabe (ASIN B0HSRQCB86)
           },
         },
         {
-          // Band 2 – ASIN B0HQPQD2PC
+          // Band 2 – ASIN DE B0HQPQD2PC
           title: { de: "Glashimmel – Band 2", en: "Glashimmel – Book 2", es: "Glashimmel – Libro 2" },
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
@@ -109,12 +111,12 @@ window.SITE_CONFIG = {
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQPQD2PC",
-            en: "https://www.amazon.com/dp/B0HQPQD2PC",
-            es: "https://www.amazon.es/dp/B0HQPQD2PC",
+            en: "https://www.amazon.es/dp/B0HRV1V7B9", // englische Ausgabe (ASIN B0HRV1V7B9)
+            es: "https://www.amazon.es/dp/B0H6R5VN3H", // spanische Ausgabe (ASIN B0H6R5VN3H)
           },
         },
         {
-          // Band 3 – ASIN B0HQX3WCRM
+          // Band 3 – ASIN DE B0HQX3WCRM
           title: { de: "Glashimmel – Band 3", en: "Glashimmel – Book 3", es: "Glashimmel – Libro 3" },
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
@@ -122,8 +124,8 @@ window.SITE_CONFIG = {
           release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HQX3WCRM",
-            en: "https://www.amazon.com/dp/B0HQX3WCRM",
-            es: "https://www.amazon.es/dp/B0HQX3WCRM",
+            en: "https://www.amazon.es/dp/B0HSNW2XMR", // englische Ausgabe (ASIN B0HSNW2XMR)
+            es: "https://www.amazon.es/dp/B0H3MB1GGB", // spanische Ausgabe (ASIN B0H3MB1GGB)
           },
         },
       ],
@@ -143,11 +145,11 @@ window.SITE_CONFIG = {
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "kino-band1.jpg",
-          release: { de: "", en: "", es: "" },
+          release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HV877KX6",
-            en: "https://www.amazon.com/dp/B0HV877KX6",
-            es: "https://www.amazon.es/dp/B0HV877KX6",
+            en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
+            es: "", // spanische Ausgabe erscheint 2028 – Link hier eintragen
           },
         },
         {
@@ -156,11 +158,11 @@ window.SITE_CONFIG = {
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "kino-band2.jpg",
-          release: { de: "", en: "", es: "" },
+          release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HTKFNYBJ",
-            en: "https://www.amazon.com/dp/B0HTKFNYBJ",
-            es: "https://www.amazon.es/dp/B0HTKFNYBJ",
+            en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
+            es: "", // spanische Ausgabe erscheint 2028 – Link hier eintragen
           },
         },
         {
@@ -169,11 +171,11 @@ window.SITE_CONFIG = {
           subtitle: { de: "", en: "", es: "" },
           blurb: { de: "", en: "", es: "" },
           cover: "kino-band3.jpg",
-          release: { de: "", en: "", es: "" },
+          release: { de: "", en: "2028", es: "2028" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HVFPH37K",
-            en: "https://www.amazon.com/dp/B0HVFPH37K",
-            es: "https://www.amazon.es/dp/B0HVFPH37K",
+            en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
+            es: "", // spanische Ausgabe erscheint 2028 – Link hier eintragen
           },
         },
       ],

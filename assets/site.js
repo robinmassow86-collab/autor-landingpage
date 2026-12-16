@@ -25,6 +25,8 @@
       soon: "Die Anmeldung zur Leseprobe öffnet in Kürze. Folge mir solange auf Instagram!",
       direct: "Leseprobe direkt herunterladen",
       seriesBuy: "Ganze Reihe bei Amazon",
+      deEdition: "Deutsche Ausgabe bei Amazon",
+      langEdition: "Deutsche Ausgabe",
       authorPage: "Alle Bücher bei Amazon",
       notice: "Beispielwerte: Autorenname, Bücher, Links und Impressum werden in docs/assets/config.js ersetzt.",
       cover: "Cover folgt",
@@ -44,6 +46,8 @@
       soon: "Sign-up for the free sample opens soon. Follow me on Instagram in the meantime!",
       direct: "Download the sample directly",
       seriesBuy: "Whole series on Amazon",
+      deEdition: "German edition on Amazon",
+      langEdition: "English edition",
       authorPage: "All books on Amazon",
       notice: "Example values: author name, books, links and legal notice are replaced in docs/assets/config.js.",
       cover: "Cover coming soon",
@@ -63,6 +67,8 @@
       soon: "La suscripción para la muestra gratuita abrirá pronto. ¡Mientras tanto, sígueme en Instagram!",
       direct: "Descargar la muestra directamente",
       seriesBuy: "Serie completa en Amazon",
+      deEdition: "Edición alemana en Amazon",
+      langEdition: "Edición en español",
       authorPage: "Todos los libros en Amazon",
       notice: "Valores de ejemplo: nombre, libros, enlaces y aviso legal se sustituyen en docs/assets/config.js.",
       cover: "Portada próximamente",
@@ -74,6 +80,13 @@
     if (obj == null) return "";
     if (typeof obj === "string") return obj;
     return obj[LANG] || obj.de || obj.en || "";
+  }
+
+  // Nur der Wert der aktuellen Sprache, ohne Rückfall auf Deutsch (für Links).
+  function pickExact(obj) {
+    if (obj == null) return "";
+    if (typeof obj === "string") return obj;
+    return obj[LANG] || "";
   }
 
   function get(path) {
@@ -213,30 +226,37 @@
       (s.books || []).forEach(function (b) {
         var title = pick(b.title);
         var subtitle = pick(b.subtitle);
-        var amazon = pick(b.amazon);
-        var action;
+        var amazon = pickExact(b.amazon);
+        var deLink = b.amazon && typeof b.amazon === "object" ? b.amazon.de : "";
+        var release = pickExact(b.release);
+        var actions = [];
         if (isRealUrl(amazon)) {
-          action = el("a", { class: "btn btn-brass", href: amazon, target: "_blank", rel: "noopener nofollow" }, [
+          actions.push(el("a", { class: "btn btn-brass", href: amazon, target: "_blank", rel: "noopener nofollow" }, [
             el("span", { text: t.buy }),
-          ]);
+          ]));
         } else {
-          action = el("span", { class: "badge-soon", text: (t.comingSoon + " " + pick(b.release)).trim() });
+          // Ausgabe in dieser Sprache fehlt noch: Hinweis + (falls vorhanden) deutsche Ausgabe anbieten.
+          var soonText = LANG === "de" ? t.comingSoon : t.langEdition + ": " + t.comingSoon.toLowerCase();
+          actions.push(el("span", { class: "badge-soon", text: (soonText + " " + release).trim() }));
+          if (LANG !== "de" && isRealUrl(deLink)) {
+            actions.push(el("a", { class: "btn btn-ghost btn-sm", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: t.deEdition }));
+          }
         }
         var card = el("article", { class: "book-card" }, [
           el("div", { class: "book-cover" }, [coverImage(b.cover, title, seriesName, idx)]),
           el("div", { class: "book-body" }, [
             el("h4", { text: title }),
             subtitle ? el("p", { class: "book-subtitle", text: subtitle }) : null,
-            pick(b.release) ? el("p", { class: "book-release", text: pick(b.release) }) : null,
+            isRealUrl(amazon) && release ? el("p", { class: "book-release", text: release }) : null,
             pick(b.blurb) ? el("p", { text: pick(b.blurb) }) : null,
-            el("div", { class: "book-actions" }, [action]),
+            el("div", { class: "book-actions" }, actions),
           ]),
         ]);
         grid.appendChild(card);
         idx++;
       });
 
-      var seriesLink = pick(s.amazon);
+      var seriesLink = pickExact(s.amazon);
       var genre = pick(s.genre);
       var desc = pick(s.description);
       var intro = el("div", { class: "series-intro" }, [
