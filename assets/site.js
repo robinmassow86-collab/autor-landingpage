@@ -24,6 +24,8 @@
       success: "Fast geschafft! Bitte bestätige deine Anmeldung über den Link in der E-Mail, die wir dir gerade geschickt haben. Danach erhältst du die Leseprobe.",
       soon: "Die Anmeldung zur Leseprobe öffnet in Kürze. Folge mir solange auf Instagram!",
       direct: "Leseprobe direkt herunterladen",
+      seriesBuy: "Ganze Reihe bei Amazon",
+      authorPage: "Alle Bücher bei Amazon",
       notice: "Beispielwerte: Autorenname, Bücher, Links und Impressum werden in docs/assets/config.js ersetzt.",
       cover: "Cover folgt",
     },
@@ -41,6 +43,8 @@
       success: "Almost done! Please confirm your subscription via the link in the email we just sent you. You will then receive the sample.",
       soon: "Sign-up for the free sample opens soon. Follow me on Instagram in the meantime!",
       direct: "Download the sample directly",
+      seriesBuy: "Whole series on Amazon",
+      authorPage: "All books on Amazon",
       notice: "Example values: author name, books, links and legal notice are replaced in docs/assets/config.js.",
       cover: "Cover coming soon",
     },
@@ -58,6 +62,8 @@
       success: "¡Casi listo! Confirma tu suscripción con el enlace del correo que te acabamos de enviar. Después recibirás la muestra.",
       soon: "La suscripción para la muestra gratuita abrirá pronto. ¡Mientras tanto, sígueme en Instagram!",
       direct: "Descargar la muestra directamente",
+      seriesBuy: "Serie completa en Amazon",
+      authorPage: "Todos los libros en Amazon",
       notice: "Valores de ejemplo: nombre, libros, enlaces y aviso legal se sustituyen en docs/assets/config.js.",
       cover: "Portada próximamente",
     },
@@ -184,7 +190,12 @@
       var grid = el("div", { class: "book-grid" });
       (s.books || []).forEach(function (b) {
         var title = pick(b.title);
-        var coverSrc = b.cover ? "../assets/img/" + b.cover : placeholderCover(title, seriesName, idx);
+        var fallback = placeholderCover(title, seriesName, idx);
+        var coverImg = el("img", { src: b.cover ? "../assets/img/" + b.cover : fallback, alt: title, loading: "lazy", width: "400", height: "600" });
+        // Fehlt die Cover-Datei noch, automatisch Platzhalter zeigen.
+        coverImg.addEventListener("error", function () {
+          if (coverImg.src !== fallback) coverImg.src = fallback;
+        });
         var amazon = pick(b.amazon);
         var action;
         if (isRealUrl(amazon)) {
@@ -192,25 +203,29 @@
             el("span", { text: t.buy }),
           ]);
         } else {
-          action = el("span", { class: "badge-soon", text: t.comingSoon + " " + pick(b.release) });
+          action = el("span", { class: "badge-soon", text: (t.comingSoon + " " + pick(b.release)).trim() });
         }
         var card = el("article", { class: "book-card" }, [
-          el("div", { class: "book-cover" }, [
-            el("img", { src: coverSrc, alt: title, loading: "lazy", width: "400", height: "600" }),
-          ]),
+          el("div", { class: "book-cover" }, [coverImg]),
           el("div", { class: "book-body" }, [
             el("h4", { text: title }),
-            el("p", { class: "book-release", text: pick(b.release) }),
-            el("p", { text: pick(b.blurb) }),
-            el("div", { class: "book-actions" }, [action, isRealUrl(amazon) ? el("small", { text: t.buyNote }) : null]),
+            pick(b.release) ? el("p", { class: "book-release", text: pick(b.release) }) : null,
+            pick(b.blurb) ? el("p", { text: pick(b.blurb) }) : null,
+            el("div", { class: "book-actions" }, [action]),
           ]),
         ]);
         grid.appendChild(card);
         idx++;
       });
+      var seriesLink = pick(s.amazon);
       root.appendChild(
         el("section", { class: "series" }, [
-          el("h3", { class: "series-title" }, [el("span", { class: "series-label", text: t.series }), seriesName]),
+          el("div", { class: "series-head" }, [
+            el("h3", { class: "series-title" }, [el("span", { class: "series-label", text: t.series }), seriesName]),
+            isRealUrl(seriesLink)
+              ? el("a", { class: "btn btn-ghost btn-sm", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy })
+              : null,
+          ]),
           grid,
         ])
       );
@@ -310,7 +325,7 @@
 
   // ---------- Social-Links ----------
   function renderSocial() {
-    var labels = { instagram: "Instagram", x: "X", bluesky: "Bluesky", amazonAuthorPage: "Amazon" };
+    var labels = { amazonAuthorPage: t.authorPage, instagram: "Instagram", x: "X", bluesky: "Bluesky" };
     document.querySelectorAll(".social-links").forEach(function (wrap) {
       var s = CFG.social || {};
       Object.keys(labels).forEach(function (k) {

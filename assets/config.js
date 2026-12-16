@@ -8,23 +8,23 @@
  *  Regeln:
  *   - Texte stehen in Anführungszeichen "…". Ein Anführungszeichen im Text
  *     schreibst du als \"  (z. B. "Der \"Kessel\" brennt").
- *   - Nach jedem Eintrag ein Komma, außer beim letzten in einer Liste.
- *   - Leerer Text "" bedeutet: nicht vorhanden. Bei Amazon-Links zeigt die
- *     Seite dann automatisch "Erscheint …" statt eines Kauf-Buttons.
- *   - Wenn alles echt eingetragen ist: showExampleNotice auf false setzen.
+ *   - Nach jedem Eintrag ein Komma.
+ *   - Leerer Text "" bedeutet: nicht vorhanden -> wird einfach nicht angezeigt.
+ *     Fehlt ein Amazon-Link, zeigt die Seite "Erscheint …" statt eines Buttons.
+ *   - Für EN/ES leer gelassene Texte zeigen automatisch den deutschen Text.
+ *   - Amazon-Links bitte ohne Tracking-Anhang: https://www.amazon.de/dp/ASIN
  * ============================================================================
  */
 window.SITE_CONFIG = {
   // Gelbes Hinweisband "Beispielwerte" oben auf jeder Seite (true/false).
-  showExampleNotice: true,
+  showExampleNotice: false,
 
-  // Öffentliche Adresse der Seite (ohne / am Ende). Wird für Links zwischen
-  // den Sprachen genutzt. Beispiel GitHub Pages: https://NUTZERNAME.github.io/REPONAME
+  // Öffentliche Adresse der Seite (ohne / am Ende).
   siteUrl: "https://robinmassow86-collab.github.io/autor-landingpage",
 
   author: {
-    // Dein Autorenname / Pseudonym, so wie er auf den Büchern steht.
-    name: "R. M. Ashcroft",
+    // Anzeigename / Pseudonym, so wie er auf den Büchern steht.
+    name: "M. Robin",
     // Kurzer Slogan unter dem Namen.
     tagline: {
       de: "Steampunk trifft Sternenstaub",
@@ -33,20 +33,21 @@ window.SITE_CONFIG = {
     },
     // Über den Autor (1–3 Sätze).
     bio: {
-      de: "Ich schreibe Sci-Fi- und Steampunk-Trilogien über Messingmaschinen, Luftschiffe zwischen den Sternen und Menschen, die gegen die Zahnräder der Geschichte kämpfen.",
-      en: "I write sci-fi and steampunk trilogies about brass machines, airships between the stars and people who fight the gears of history.",
-      es: "Escribo trilogías de ciencia ficción y steampunk sobre máquinas de latón, dirigibles entre las estrellas y personas que luchan contra los engranajes de la historia.",
+      de: "M. Robin schreibt Sci-Fi- und Steampunk-Romane über fremde Himmel, Messingmaschinen und Menschen, die gegen die Zahnräder der Geschichte kämpfen. Die Glashimmel-Trilogie ist bei Amazon erhältlich.",
+      en: "M. Robin writes sci-fi and steampunk novels about strange skies, brass machines and people who fight the gears of history. The Glashimmel Trilogy is available on Amazon.",
+      es: "M. Robin escribe novelas de ciencia ficción y steampunk sobre cielos extraños, máquinas de latón y personas que luchan contra los engranajes de la historia. La Trilogía Glashimmel está disponible en Amazon.",
     },
-    // Autorenfoto oder Logo (Datei in docs/assets/img/). Leer = Zahnrad-Symbol.
+    // Autorenfoto (Datei in assets/img/). Leer = Zahnrad-Symbol.
     photo: "",
   },
 
   // Social-Media-Links. Leer lassen, was du nicht nutzt.
   social: {
-    instagram: "https://www.instagram.com/DEIN_KANAL",
+    instagram: "",
     x: "",
     bluesky: "",
-    amazonAuthorPage: "", // z. B. https://www.amazon.de/stores/author/B0XXXXXXX
+    // Amazon-Autorenseite (alle Bücher)
+    amazonAuthorPage: "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks",
   },
 
   // true, sobald deine Amazon-Links Partner-/Affiliate-Links sind
@@ -54,55 +55,68 @@ window.SITE_CONFIG = {
   amazonAffiliate: false,
 
   /*
-   * BÜCHER, gruppiert nach Reihen (Trilogien).
+   * BÜCHER, gruppiert nach Reihen.
+   * Reihe:
+   *   name    – je Sprache
+   *   amazon  – Link zur ganzen Reihe je Sprache (Button "Ganze Reihe bei Amazon")
    * Pro Buch:
-   *   title / blurb   – je Sprache
-   *   cover           – Bilddatei in docs/assets/img/ (z. B. "cover-band1.jpg").
-   *                     Leer = automatisch erzeugtes Platzhalter-Cover.
-   *   release         – Erscheinungstermin als Text je Sprache
-   *   amazon          – Link je Sprache: de -> amazon.de, en -> amazon.com,
-   *                     es -> amazon.es. Leer = "Erscheint …" statt Button.
+   *   title   – je Sprache
+   *   blurb   – Klappentext / Kurzbeschreibung je Sprache ("" = ausgeblendet)
+   *   cover   – Dateiname in assets/img/. Solange die Datei fehlt, wird
+   *             automatisch ein Platzhalter-Cover angezeigt. Also einfach die
+   *             Datei mit genau diesem Namen hochladen (JPG, Format 2:3).
+   *   release – Erscheinungstermin je Sprache ("" = ausgeblendet)
+   *   amazon  – Kauf-Link je Sprache: de -> amazon.de, en -> amazon.com,
+   *             es -> amazon.es (gleiche ASIN). "" = "Erscheint …".
    */
   series: [
     {
       name: {
-        de: "Die Messing-Chroniken",
-        en: "The Brass Chronicles",
-        es: "Las Crónicas de Latón",
+        de: "Glashimmel-Trilogie",
+        en: "Glashimmel Trilogy",
+        es: "Trilogía Glashimmel",
+      },
+      amazon: {
+        de: "https://www.amazon.de/dp/B0HQX26BKC",
+        en: "https://www.amazon.com/dp/B0HQX26BKC",
+        es: "https://www.amazon.es/dp/B0HQX26BKC",
       },
       books: [
         {
-          title: { de: "Band 1: Kessel der Sterne", en: "Book 1: Cauldron of Stars", es: "Libro 1: Caldera de Estrellas" },
-          blurb: {
-            de: "Ein Luftschiff, ein gestohlener Äther-Kompass und eine Mechanikerin, die mehr weiß, als sie sollte.",
-            en: "An airship, a stolen aether compass and a mechanic who knows more than she should.",
-            es: "Un dirigible, una brújula de éter robada y una mecánica que sabe más de lo que debería.",
+          // ASIN B0HQN1CBBJ
+          title: { de: "Glashimmel – Band 1", en: "Glashimmel – Book 1", es: "Glashimmel – Libro 1" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "glashimmel-band1.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HQN1CBBJ",
+            en: "https://www.amazon.com/dp/B0HQN1CBBJ",
+            es: "https://www.amazon.es/dp/B0HQN1CBBJ",
           },
-          cover: "",
-          release: { de: "Frühjahr 2027", en: "Spring 2027", es: "Primavera de 2027" },
-          amazon: { de: "", en: "", es: "" },
         },
         {
-          title: { de: "Band 2: Die Uhrwerk-Rebellion", en: "Book 2: The Clockwork Rebellion", es: "Libro 2: La Rebelión del Engranaje" },
-          blurb: {
-            de: "Die Kolonien auf dem Mond erheben sich – angetrieben von Dampf und Verzweiflung.",
-            en: "The lunar colonies rise up, powered by steam and desperation.",
-            es: "Las colonias lunares se rebelan, impulsadas por el vapor y la desesperación.",
+          // ASIN B0HQPQD2PC
+          title: { de: "Glashimmel – Band 2", en: "Glashimmel – Book 2", es: "Glashimmel – Libro 2" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "glashimmel-band2.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HQPQD2PC",
+            en: "https://www.amazon.com/dp/B0HQPQD2PC",
+            es: "https://www.amazon.es/dp/B0HQPQD2PC",
           },
-          cover: "",
-          release: { de: "Herbst 2027", en: "Autumn 2027", es: "Otoño de 2027" },
-          amazon: { de: "", en: "", es: "" },
         },
         {
-          title: { de: "Band 3: Asche und Äther", en: "Book 3: Ash and Aether", es: "Libro 3: Ceniza y Éter" },
-          blurb: {
-            de: "Das große Finale zwischen den Sternen.",
-            en: "The grand finale among the stars.",
-            es: "El gran final entre las estrellas.",
+          // ASIN B0HQX3WCRM
+          title: { de: "Glashimmel – Band 3", en: "Glashimmel – Book 3", es: "Glashimmel – Libro 3" },
+          blurb: { de: "", en: "", es: "" },
+          cover: "glashimmel-band3.jpg",
+          release: { de: "", en: "", es: "" },
+          amazon: {
+            de: "https://www.amazon.de/dp/B0HQX3WCRM",
+            en: "https://www.amazon.com/dp/B0HQX3WCRM",
+            es: "https://www.amazon.es/dp/B0HQX3WCRM",
           },
-          cover: "",
-          release: { de: "2028", en: "2028", es: "2028" },
-          amazon: { de: "", en: "", es: "" },
         },
       ],
     },
@@ -131,8 +145,7 @@ window.SITE_CONFIG = {
       en: "https://XXXX.sibforms.com/serve/BEISPIEL-EN",
       es: "https://XXXX.sibforms.com/serve/BEISPIEL-ES",
     },
-    // Optional: Direkter Download-Link zur Leseprobe (z. B. Google Drive,
-    // BookFunnel). Leer = nur per Newsletter.
+    // Optional: Direkter Download-Link zur Leseprobe. Leer = nur per Newsletter.
     directSampleUrl: "",
   },
 
@@ -141,14 +154,14 @@ window.SITE_CONFIG = {
    * Postfach reicht nicht. Alternativ eine Impressums-/Adress-Service-Anschrift.
    */
   legal: {
-    fullName: "Max Mustermann",
+    fullName: "Robin Massow",
     street: "Musterstraße 1",
     zipCity: "12345 Musterstadt",
     country: "Deutschland",
     email: "kontakt@example.com",
     phone: "", // optional
     // Verantwortlich für Inhalte nach § 18 Abs. 2 MStV (meist du selbst).
-    responsible: "Max Mustermann, Anschrift wie oben",
+    responsible: "Robin Massow, Anschrift wie oben",
     // Stand der Datenschutzerklärung.
     privacyDate: "Dezember 2026",
   },
