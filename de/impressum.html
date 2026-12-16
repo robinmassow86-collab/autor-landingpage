@@ -17,13 +17,22 @@
   <link rel="alternate" hreflang="es" href="https://robinmassow.com/es/aviso-legal.html">
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-9">
-  <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
-  <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-9" defer></script>
+  <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-20">
+  <script>
+    (function (d) {
+      // config.js parallel und immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind
+      window.__cfg = new Promise(function (r) {
+        var s = d.createElement("script");
+        s.src = "../assets/config.js?t=" + Date.now();
+        s.onload = s.onerror = r;
+        d.head.appendChild(s);
+      });
+    })(document);
+  </script>
+  <script src="../assets/site.js?v=20261216-20" defer></script>
 </head>
-<body id="top">
+<body id="top" class="page-legal">
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html#top" data-cfg="author.name">M. Robin</a>

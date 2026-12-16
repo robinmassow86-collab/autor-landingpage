@@ -2,14 +2,18 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>M. Robin – Science-Fiction, Steampunk & Urban Fantasy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>M. Robin – Science-Fiction, Steampunk &amp; Urban Fantasy</title>
   <meta name="description" content="M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy: die Glashimmel-Trilogie und die Kino-Reihe. Auf Deutsch, Englisch und Spanisch.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="M. Robin – Science-Fiction, Steampunk & Urban Fantasy">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="M. Robin – Science-Fiction, Steampunk &amp; Urban Fantasy">
   <meta property="og:description" content="M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy: die Glashimmel-Trilogie und die Kino-Reihe. Auf Deutsch, Englisch und Spanisch.">
-  <meta property="og:image" content="https://robinmassow.com/assets/covers/glashimmel-band1-de.jpg">
-  <meta name="theme-color" content="#0c0a08">
+  <meta property="og:image" content="https://robinmassow.com/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a0908">
   <link rel="canonical" href="https://robinmassow.com/de/">
   <meta property="og:url" content="https://robinmassow.com/de/">
   <link rel="alternate" hreflang="de" href="https://robinmassow.com/de/">
@@ -17,13 +21,30 @@
   <link rel="alternate" hreflang="es" href="https://robinmassow.com/es/">
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-9">
-  <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
-  <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-9" defer></script>
+  <link rel="preload" as="image" href="../assets/scenes/glashimmel-leiter-800.webp" imagesrcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, 64vw" fetchpriority="high">
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-20">
+  <script>
+    (function (d) {
+      var h = d.documentElement;
+      if (!window.matchMedia || !matchMedia("(prefers-reduced-motion: reduce)").matches) h.className += " is-motion is-scrolly";
+      // config.js parallel und immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind
+      window.__cfg = new Promise(function (r) {
+        var s = d.createElement("script");
+        s.src = "../assets/config.js?t=" + Date.now();
+        s.onload = s.onerror = r;
+        d.head.appendChild(s);
+      });
+    })(document);
+  </script>
+  <script src="../assets/site.js?v=20261216-20" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "M. Robin", "alternateName": "Robin Massow", "url": "https://robinmassow.com/de/", "jobTitle": "Autor", "sameAs": ["https://www.instagram.com/robin_massow_autor/", "https://bsky.app/profile/robinmassow.bsky.social", "https://mastodon.social/@robinmassow", "https://www.tiktok.com/@robin.massow", "https://www.youtube.com/@robinmassow", "https://robinmassow.tumblr.com/", "https://www.facebook.com/profile.php?id=61597556044811", "https://www.pinterest.com/robin_massow_autor/", "https://www.goodreads.com/user/show/207264304-robin-massow", "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks"]}</script>
 </head>
 <body id="top">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="grain" aria-hidden="true"></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="#top" data-cfg="author.name">M. Robin</a>
@@ -33,45 +54,54 @@
       <a href="#books">Bücher</a>
       <a href="#sample" data-requires="sample" hidden>Leseprobe</a>
       <a href="#author">Autor</a>
-      <span class="lang-switch caps"><a href="../de/" data-lang-link="de" hreflang="de">DE</a><a href="../en/" data-lang-link="en" hreflang="en">EN</a><a href="../es/" data-lang-link="es" hreflang="es">ES</a></span>
+      <span class="lang-switch caps"><a href="../de/" data-lang-link="de" hreflang="de" lang="de">DE</a><a href="../en/" data-lang-link="en" hreflang="en" lang="en">EN</a><a href="../es/" data-lang-link="es" hreflang="es" lang="es">ES</a></span>
     </nav>
+    <button class="sound" id="sound-toggle" type="button" aria-pressed="false" hidden><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Klang</span><span class="sound-now" aria-live="polite"></span></button>
   </div>
 </header>
-<main>
-  <section class="hero" id="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="hero-kicker caps" data-cfg="hero.kicker"></p>
-        <h1 class="hero-title" data-cfg="hero.tagline"></h1>
-        <p class="hero-intro" data-cfg="hero.intro"></p>
-        <nav class="hero-worlds" id="hero-worlds" aria-label="Welten"></nav>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#books">Zu den Büchern</a>
-          <a class="link-arrow" href="#worlds">Die Welten entdecken</a>
-        </div>
+<main id="main">
+  <section class="hero" id="hero" aria-label="Zwei Welten">
+    <div class="hero-stage" aria-hidden="true">
+      <div class="hero-side hero-side--a" data-world="glashimmel"><img src="../assets/scenes/glashimmel-leiter-800.webp" srcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 64vw" alt="" width="1440" height="1377" fetchpriority="high" decoding="async" data-scene="glashimmel-leiter"></div>
+      <div class="hero-side hero-side--b" data-world="kino"><img src="../assets/scenes/kino-stadt-800.webp" srcset="../assets/scenes/kino-stadt-800.webp 800w, ../assets/scenes/kino-stadt-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 64vw" alt="" width="1440" height="1143" decoding="async" data-scene="kino-stadt"></div>
+      <div class="hero-seam"></div>
+      <canvas class="hero-dust"></canvas>
+      <div class="hero-shade"></div>
+    </div>
+    <div class="wrap hero-content">
+      <p class="hero-kicker caps" data-cfg="hero.kicker">Science-Fiction · Steampunk · Urban Fantasy</p>
+      <h1 class="hero-title" data-cfg="hero.tagline">Geschichten von Himmeln, die zerbrechen – und Städten mit einer zweiten Seite.</h1>
+      <p class="hero-intro" data-cfg="hero.intro">Zwei Welten, zwei Reihen: Unter dem Glashimmel, einer endlosen, flachen Ebene aus Glas, liegt eine zerfallende Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary magnetic" href="#books">Zu den Büchern</a>
+        <a class="btn btn-ghost" href="#worlds">Die Welten entdecken</a>
       </div>
-      <div class="hero-covers" id="hero-covers"></div>
+    </div>
+    <nav class="hero-doors" id="hero-doors" aria-label="Welten"></nav>
+    <a class="scroll-cue" href="#manifest" aria-hidden="true" tabindex="-1">Scrollen</a>
+  </section>
+
+  <section class="manifest" id="manifest" aria-label="Zwei Welten">
+    <div class="wrap">
+      <p class="caps">Zwei Welten</p>
+      <p class="manifest-text" data-cfg="manifest">Zwei Reihen, zwei Welten. Ein Himmel aus Glas, glatt und endlos, der niemals brechen darf. Und eine Stadt, die nur durch die richtige Linse zeigt, wer in ihren Schatten wohnt.</p>
     </div>
   </section>
 
-  <section class="section" id="worlds">
-    <div class="wrap">
-      <header class="section-head">
-        <div><span class="caps">Zwei Welten</span><h2>Wohin die Geschichten führen</h2></div>
-        <p>Ein Himmel aus Glas über einer Welt aus Stahl. Und eine Stadt, die erst durch die richtige Linse ihr wahres Gesicht zeigt.</p>
-      </header>
-      <div id="worlds-list"></div>
-    </div>
+  <section class="worlds" id="worlds" aria-label="Die Welten">
+    <div id="worlds-list"></div>
   </section>
 
-  <section class="section books" id="books">
+  <div class="marquee" id="marquee" aria-hidden="true"></div>
+
+  <section class="section library" id="books">
     <div class="wrap">
-      <header class="section-head">
-        <div><span class="caps">Die Bücher</span><h2>Glashimmel & Kino</h2></div>
-        <p>Jede Reihe als Trilogie, als E-Book bei Amazon. Unter jedem Buch findest du die Ausgaben in den anderen Sprachen.</p>
+      <header class="section-head" data-reveal>
+        <div><span class="caps">Die Bücher</span><h2>Die <em>Bibliothek</em></h2></div>
+        <p>Zwei Trilogien als E-Book bei Amazon. Wähle einen Band – unter jedem Buch findest du die Ausgaben in den anderen Sprachen.</p>
       </header>
-      <div id="books-list"></div>
     </div>
+    <div id="books-list"></div>
   </section>
 
   <section class="section" id="sample" hidden>
@@ -85,19 +115,25 @@
     </div>
   </section>
 
-  <section class="section" id="author">
-    <div class="wrap about">
-      <div class="author-photo" id="author-photo" aria-hidden="true"></div>
-      <div>
+  <section class="section author" id="author">
+    <div class="wrap author-grid">
+      <div class="seal" aria-hidden="true" data-reveal>
+        <svg class="seal-ring" viewBox="0 0 300 300"><defs><path id="ring" d="M150,150 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs><circle cx="150" cy="150" r="146" fill="none" stroke="currentColor" stroke-opacity=".35"/><circle cx="150" cy="150" r="112" fill="none" stroke="currentColor" stroke-opacity=".25"/><text><textPath href="#ring"></textPath></text></svg>
+        <div class="seal-core" id="author-photo">MR</div>
+      </div>
+      <div data-reveal style="--d:.15s">
         <span class="caps">Über den Autor</span>
         <h2 data-cfg="author.name">M. Robin</h2>
-        <p class="about-bio" data-cfg="author.bio"></p>
+        <p class="about-bio" data-cfg="author.bio">M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy – Geschichten über Menschen, die dort hinsehen, wo andere wegschauen. Zwei Reihen sind bisher erschienen: die Glashimmel-Trilogie und die Kino-Reihe.</p>
         <div class="social-links"></div>
       </div>
     </div>
   </section>
 </main>
 <footer class="site-footer">
+  <div class="wrap">
+    <span class="footer-mark" aria-hidden="true" data-cfg="author.name">M. Robin</span>
+  </div>
   <div class="wrap footer-inner">
     <span>&copy; <span data-year></span> <span data-cfg="author.name">M. Robin</span></span>
     <div class="footer-social" hidden></div>

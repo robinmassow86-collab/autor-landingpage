@@ -17,13 +17,22 @@
   <link rel="alternate" hreflang="es" href="https://robinmassow.com/es/privacidad.html">
   <link rel="alternate" hreflang="x-default" href="https://robinmassow.com/">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/style.css?v=20261216-9">
-  <!-- config.js immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind -->
-  <script>document.write('<script src="../assets/config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="../assets/site.js?v=20261216-9" defer></script>
+  <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/style.css?v=20261216-20">
+  <script>
+    (function (d) {
+      // config.js parallel und immer frisch laden (kein Browser-Cache), damit Änderungen sofort sichtbar sind
+      window.__cfg = new Promise(function (r) {
+        var s = d.createElement("script");
+        s.src = "../assets/config.js?t=" + Date.now();
+        s.onload = s.onerror = r;
+        d.head.appendChild(s);
+      });
+    })(document);
+  </script>
+  <script src="../assets/site.js?v=20261216-20" defer></script>
 </head>
-<body id="top">
+<body id="top" class="page-legal">
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html#top" data-cfg="author.name">M. Robin</a>
@@ -68,7 +77,9 @@
   <p>Die Bücher werden ausschließlich über Amazon verkauft. Diese Seite enthält dazu einfache Links zu Amazon; es werden keine Inhalte oder Bilder von Amazon eingebettet. Daten werden erst übertragen, wenn du einen Link anklickst und die Amazon-Seite öffnest; dort gilt die Datenschutzerklärung von Amazon. Sind Links Partnerlinks des Amazon-Partnerprogramms, kann Amazon nach dem Klick erkennen, dass du von dieser Seite kommst; mir werden dabei keine personenbezogenen Daten übermittelt.</p>
   <h2>7. Sprachauswahl im Browser</h2>
   <p>Wechselst du die Sprache, wird deine Auswahl (z.&nbsp;B. „de“) im lokalen Speicher deines Browsers (localStorage) abgelegt, damit die Startseite dich beim nächsten Besuch in deiner Sprache öffnet. Diese Information verlässt deinen Browser nicht und kann über die Browser-Einstellungen gelöscht werden (§&nbsp;25 Abs.&nbsp;2 Nr.&nbsp;2 TDDDG).</p>
-  <h2>8. Deine Rechte</h2>
+  <h2>8. Musik auf der Startseite</h2>
+  <p>Die Startseite bietet einen Klang-Schalter, der standardmäßig ausgeschaltet ist. Erst wenn du ihn anklickst, lädt dein Browser die Musikdateien von diesem Webserver (GitHub Pages, siehe Abschnitt&nbsp;3). Es werden dabei keine fremden Dienste eingebunden und keine Informationen auf deinem Gerät gespeichert.</p>
+  <h2>9. Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft (Art.&nbsp;15 DSGVO), Berichtigung (Art.&nbsp;16), Löschung (Art.&nbsp;17), Einschränkung der Verarbeitung (Art.&nbsp;18), Datenübertragbarkeit (Art.&nbsp;20) und Widerspruch (Art.&nbsp;21) sowie das Recht, eine Einwilligung jederzeit zu widerrufen (Art.&nbsp;7 Abs.&nbsp;3). Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art.&nbsp;77 DSGVO). Eine formlose E-Mail an <a href="mailto:hallo@robinmassow.com" data-cfg-href="legal.email"><span data-cfg="legal.email">hallo@robinmassow.com</span></a> genügt.</p>
 </main>
 <footer class="site-footer">

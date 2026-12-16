@@ -1,2 +1,4 @@
-Cinzel (Natanael Gama) und Crimson Pro (Jacques Le Bailly) stehen unter der SIL Open Font License 1.1
-(https://openfontlicense.org). Die Schriften werden lokal ausgeliefert, damit keine Daten an Google übertragen werden.
+Alle Schriften stehen unter der SIL Open Font License 1.1 (https://openfontlicense.org):
+Cinzel und Cinzel Decorative (Natanael Gama), Crimson Pro (Jacques Le Bailly),
+Cormorant Garamond (Christian Thalmann), Big Shoulders Display (Patric King).
+Die Schriften werden lokal ausgeliefert, damit keine Daten an Google übertragen werden.

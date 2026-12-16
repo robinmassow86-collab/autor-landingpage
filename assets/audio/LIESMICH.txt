@@ -1,0 +1,3 @@
+Musik für den Klang-Schalter der Landingpage (startet immer stumm, erst nach Klick).
+Eigene Tracks von Robin Massow, erstellt mit Suno Pro (kommerzielle Nutzung lizenziert),
+als AAC 96 kbit/s komprimiert. Zuordnung pro Welt in assets/config.js (worlds[].music).
