@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 – Seite nicht gefunden</title>
+  <meta name="robots" content="noindex">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+           background: #07090f; color: #efe6d2; font-family: Georgia, serif; padding: 2rem; }
+    h1 { font-size: 4rem; margin: 0; color: #c9a45c; letter-spacing: .1em; }
+    a { display: inline-block; margin: .4rem; padding: .6rem 1.2rem; border: 1px solid #c9a45c;
+        border-radius: 999px; color: #e7c987; text-decoration: none; }
+    a:hover { background: #c9a45c; color: #1a1405; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>404</h1>
+    <p>Diese Seite ist im Äther verschollen. · This page was lost in the aether. · Esta página se perdió en el éter.</p>
+    <p id="links"></p>
+  </main>
+  <script>
+    // Funktioniert auch unter einem Unterpfad (z. B. /REPONAME/) auf GitHub Pages.
+    (function () {
+      var parts = location.pathname.split("/").filter(Boolean);
+      var base = "/";
+      if (location.hostname.slice(-10) === ".github.io" && parts.length) base = "/" + parts[0] + "/";
+      var l = [["de", "Deutsch"], ["en", "English"], ["es", "Español"]];
+      document.getElementById("links").innerHTML = l.map(function (x) {
+        return '<a href="' + base + x[0] + '/">' + x[1] + "</a>";
+      }).join("");
+    })();
+  </script>
+</body>
+</html>

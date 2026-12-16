@@ -1,0 +1,2 @@
+Hier kommen Buchcover und Autorenfoto hinein (JPG/PNG/WebP, Cover im Format 2:3, z. B. 800x1200 px).
+Dateinamen dann in docs/assets/config.js bei "cover" bzw. "author.photo" eintragen, z. B. cover: "cover-band1.jpg".

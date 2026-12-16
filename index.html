@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sci-Fi &amp; Steampunk Books</title>
+  <meta name="description" content="Sci-Fi &amp; Steampunk – Deutsch · English · Español">
+  <meta name="theme-color" content="#07090f">
+  <link rel="alternate" hreflang="de" href="de/">
+  <link rel="alternate" hreflang="en" href="en/">
+  <link rel="alternate" hreflang="es" href="es/">
+  <link rel="alternate" hreflang="x-default" href="./">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Sprache wählen: 1. frühere Auswahl, 2. Browsersprache, 3. Englisch.
+    (function () {
+      var supported = ["de", "en", "es"];
+      var lang = null;
+      try { lang = localStorage.getItem("site-lang"); } catch (e) {}
+      if (supported.indexOf(lang) === -1) {
+        lang = "en";
+        var prefs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < prefs.length; i++) {
+          var p = String(prefs[i]).slice(0, 2).toLowerCase();
+          if (supported.indexOf(p) !== -1) { lang = p; break; }
+        }
+      }
+      location.replace(lang + "/");
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="lang-picker">
+    <div>
+      <p class="eyebrow">Sci-Fi · Steampunk</p>
+      <h1>Choose your language</h1>
+      <div class="hero-actions">
+        <a class="btn btn-brass" href="de/" hreflang="de">Deutsch</a>
+        <a class="btn btn-brass" href="en/" hreflang="en">English</a>
+        <a class="btn btn-brass" href="es/" hreflang="es">Español</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
