@@ -60,9 +60,28 @@ window.SITE_CONFIG = {
       en: "Two worlds, two series: beneath the Glass Sky, an endless, flat plane of glass, lies a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
       es: "Dos mundos, dos series: bajo el Cielo de Cristal, una llanura de vidrio infinita y plana, yace un mundo en ruinas. Y en Kino, tras lentes oxidadas, despierta una segunda ciudad.",
     },
-    // Hintergrundbild des Kopfbereichs (Datei in assets/covers/), wird stark abgedunkelt.
+    // Hintergrundbild (alt, wird vom neuen Design nicht mehr genutzt).
     backdrop: "glashimmel-band3-de.jpg",
+    // Die zwei Bildhälften des Kopfbereichs (links | rechts).
+    // Name einer Szene aus assets/scenes/ ohne Endung, also ohne "-800.webp".
+    // Verfügbar: glashimmel-leiter, glashimmel-urgewalt, glashimmel-turm,
+    //            kino-linse, kino-stadt, kino-tribunal
+    scenes: { left: "glashimmel-leiter", right: "kino-stadt" },
   },
+
+  // ------------------------------------------------------------ MANIFEST --
+  // Großer Satz direkt unter dem Kopfbereich; die Wörter leuchten beim Scrollen auf.
+  manifest: {
+    de: "Zwei Reihen, zwei Welten. Ein Himmel aus Glas, glatt und endlos, der niemals brechen darf. Und eine Stadt, die nur durch die richtige Linse zeigt, wer in ihren Schatten wohnt.",
+    en: "Two series, two worlds. A sky of glass, smooth and endless, that must never break. And a city that reveals only through the right lens who dwells in its shadows.",
+    es: "Dos series, dos mundos. Un cielo de cristal, liso e infinito, que nunca debe romperse. Y una ciudad que solo a través de la lente adecuada revela quién habita en sus sombras.",
+  },
+
+  // --------------------------------------------------------------- KLANG --
+  // Dezenter Klang-Schalter unten rechts. Startet IMMER stumm, Musik erst nach
+  // Klick. Pro Welt läuft der Track aus worlds[].music (Dateien in assets/audio/).
+  // enabled: false = Schalter komplett ausblenden. volume: 0.1 (leise) bis 1.
+  sound: { enabled: true, volume: 0.5 },
 
   // -------------------------------------------------------------- WELTEN --
   /*
@@ -74,6 +93,10 @@ window.SITE_CONFIG = {
    *   lead    – großer Einleitungssatz
    *   text    – Absatz
    *   motifs  – Stichworte (Liste)
+   *   scenes  – 3 Szenenbilder aus assets/scenes/ (ohne "-800.webp"); sie
+   *             wechseln beim Scrollen durch das Kapitel der Welt
+   *   theme   – Effekte der Welt: "glass" (Glashimmel) oder "brass" (Kino)
+   *   music   – Track für den Klang-Schalter: Datei in assets/audio/ + Titel
    */
   worlds: [
     {
@@ -81,6 +104,9 @@ window.SITE_CONFIG = {
       name: { de: "Glashimmel", en: "Glass Sky", es: "Cielo de Cristal" },
       genre: { de: "Science-Fiction · Steampunk", en: "Science fiction · Steampunk", es: "Ciencia ficción · Steampunk" },
       image: "glashimmel-band3-de.jpg",
+      scenes: ["glashimmel-leiter", "glashimmel-urgewalt", "glashimmel-turm"],
+      theme: "glass",
+      music: { file: "cold-ash-choir.m4a", title: "Cold Ash Choir" },
       focus: "50% 72%",
       zoom: 1.3,
       lead: {
@@ -104,6 +130,9 @@ window.SITE_CONFIG = {
       name: { de: "Kino", en: "Kino", es: "Kino" },
       genre: { de: "Steampunk · Urban Fantasy", en: "Steampunk · Urban fantasy", es: "Steampunk · Fantasía urbana" },
       image: "kino-band3-de.jpg",
+      scenes: ["kino-linse", "kino-stadt", "kino-tribunal"],
+      theme: "brass",
+      music: { file: "choir-in-the-fog.m4a", title: "Choir in the Fog" },
       focus: "50% 82%",
       zoom: 1.6,
       lead: {

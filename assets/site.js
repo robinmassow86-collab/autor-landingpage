@@ -1,22 +1,31 @@
 /*
  * Landingpage-Logik: liest window.SITE_CONFIG (assets/config.js) und baut
- * Hero, Welten, Bücher, Leseprobe und Autor auf. Keine Abhängigkeiten,
- * kein Build. Inhalte bitte nur in config.js ändern.
+ * Hero, Manifest, Welten-Kapitel, Bibliothek, Autor und Klang-Schalter auf.
+ * Keine Abhängigkeiten, kein Build, keine Fremdserver.
+ * Inhalte bitte nur in config.js ändern.
  */
 (function () {
   "use strict";
 
-  var CFG = window.SITE_CONFIG || {};
+  var CFG = {};
   var LANGS = ["de", "en", "es"];
   var LANG = (document.documentElement.getAttribute("lang") || "de").slice(0, 2);
   if (LANGS.indexOf(LANG) === -1) LANG = "de";
   var COVER_DIR = "../assets/covers/";
+  var SCENE_DIR = "../assets/scenes/";
+  var AUDIO_DIR = "../assets/audio/";
+
+  var mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var mqFine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var MOTION = !mqReduce.matches;
+  var root = document.documentElement;
 
   var T = {
     de: {
       buy: "Bei Amazon kaufen",
       editions: "Ausgaben",
       volume: "Band",
+      series: "Reihe",
       comingSoon: "Erscheint",
       langEdition: "Deutsche Ausgabe",
       deEdition: "Deutsche Ausgabe kaufen",
@@ -39,11 +48,16 @@
       direct: "Leseprobe herunterladen",
       notice: "Beispielwerte: Inhalte werden in assets/config.js ersetzt.",
       langNames: { de: "Deutsch", en: "Englisch", es: "Spanisch" },
+      soundOn: "Musik einschalten",
+      soundOff: "Musik ausschalten",
+      volumes: "Bände der Reihe",
+      ring: "Science-Fiction · Steampunk · Urban Fantasy · ",
     },
     en: {
       buy: "Buy on Amazon",
       editions: "Editions",
       volume: "Book",
+      series: "Series",
       comingSoon: "coming",
       langEdition: "English edition",
       deEdition: "Buy German edition",
@@ -66,11 +80,16 @@
       direct: "Download the sample",
       notice: "Example values: content is replaced in assets/config.js.",
       langNames: { de: "German", en: "English", es: "Spanish" },
+      soundOn: "Turn music on",
+      soundOff: "Turn music off",
+      volumes: "Books in the series",
+      ring: "Science fiction · Steampunk · Urban fantasy · ",
     },
     es: {
       buy: "Comprar en Amazon",
       editions: "Ediciones",
       volume: "Libro",
+      series: "Serie",
       comingSoon: "próximamente",
       langEdition: "Edición en español",
       deEdition: "Comprar edición alemana",
@@ -93,12 +112,16 @@
       direct: "Descargar la muestra",
       notice: "Valores de ejemplo: el contenido se sustituye en assets/config.js.",
       langNames: { de: "alemán", en: "inglés", es: "español" },
+      soundOn: "Activar música",
+      soundOff: "Desactivar música",
+      volumes: "Libros de la serie",
+      ring: "Ciencia ficción · Steampunk · Fantasía urbana · ",
     },
   };
   var t = T[LANG];
+  var ROMAN = ["I", "II", "III", "IV", "V"];
 
   // ---------- Hilfsfunktionen ----------
-  // Wert der aktuellen Sprache, sonst Deutsch (für Texte und Bilder).
   function pick(obj) {
     if (obj == null) return "";
     if (typeof obj === "string" || Array.isArray(obj)) return obj;
@@ -106,7 +129,6 @@
     if (v && (!Array.isArray(v) || v.length)) return v;
     return obj.de || obj.en || "";
   }
-  // Nur der Wert der aktuellen Sprache (für Kauf-Links und Termine).
   function pickExact(obj) {
     if (obj == null) return "";
     if (typeof obj === "string") return obj;
@@ -134,6 +156,13 @@
     });
     return n;
   }
+  function svgEl(tag, attrs) {
+    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      n.setAttribute(k, attrs[k]);
+    });
+    return n;
+  }
   function isRealUrl(u) {
     return typeof u === "string" && /^https?:\/\//.test(u) && !/DEIN_|XXXX|BEISPIEL/.test(u);
   }
@@ -146,6 +175,29 @@
     return (CFG.series || []).filter(function (s) {
       return s.id === id;
     })[0];
+  }
+  function worldById(id) {
+    return (CFG.worlds || []).filter(function (w) {
+      return w.series === id;
+    })[0];
+  }
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+  function sceneImg(name, cls, sizes, eager) {
+    var img = el("img", {
+      class: cls,
+      src: SCENE_DIR + name + "-800.webp",
+      srcset: SCENE_DIR + name + "-800.webp 800w, " + SCENE_DIR + name + "-1440.webp 1440w",
+      sizes: sizes || "100vw",
+      alt: "",
+      loading: eager ? "eager" : "lazy",
+      decoding: "async",
+      width: "1440",
+      height: "1100",
+    });
+    img.setAttribute("alt", "");
+    return img;
   }
 
   // Gestaltetes Platzhalter-Cover (SVG), solange keine Bilddatei da ist.
@@ -184,18 +236,18 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
-  // Cover-Bild mit automatischem Platzhalter, falls die Datei fehlt.
-  function coverImage(file, title, seriesName, number, accent, extraClass) {
+  function coverImage(file, title, seriesName, number, accent, extraClass, lazy) {
     var fallback = placeholderCover(title, seriesName, number, accent);
     var img = el("img", {
       src: file ? COVER_DIR + file : fallback,
       alt: title,
-      loading: "lazy",
+      loading: lazy === false ? "eager" : "lazy",
       decoding: "async",
       width: "800",
       height: "1280",
       class: (extraClass || "") + (file ? "" : " is-placeholder"),
     });
+    img.setAttribute("alt", title || "");
     img.addEventListener("error", function () {
       if (img.getAttribute("src") !== fallback) {
         img.setAttribute("src", fallback);
@@ -209,8 +261,8 @@
   function fillText() {
     document.querySelectorAll("[data-cfg]").forEach(function (n) {
       var v = pick(get(n.getAttribute("data-cfg")));
-      if (v) n.textContent = v;
-      else if (n.hasAttribute("data-cfg-hide-empty")) n.hidden = true;
+      if (v && typeof v === "string") n.textContent = v;
+      else if (!v && n.hasAttribute("data-cfg-hide-empty")) n.hidden = true;
     });
     document.querySelectorAll("[data-cfg-href]").forEach(function (n) {
       var key = n.getAttribute("data-cfg-href");
@@ -221,99 +273,395 @@
     });
   }
 
+  // Text in Wort-Spans zerlegen (für Einblendungen). Bleibt für Screenreader lesbar.
+  function splitWords(node, cls) {
+    var text = node.textContent.trim();
+    node.textContent = "";
+    text.split(/\s+/).forEach(function (w, i, arr) {
+      var s = el("span", { class: cls, style: "--i:" + i, text: w });
+      node.appendChild(s);
+      if (i < arr.length - 1) node.appendChild(document.createTextNode(" "));
+    });
+    return node.querySelectorAll("." + cls);
+  }
+
   // ---------- Hero ----------
   function renderHero() {
     var hero = document.getElementById("hero");
     if (!hero) return;
-    var backdrop = get("hero.backdrop");
-    if (backdrop) hero.style.setProperty("--hero-img", 'url("' + COVER_DIR + backdrop + '")');
+    var scenes = get("hero.scenes") || {};
+    ["a", "b"].forEach(function (side) {
+      var name = side === "a" ? scenes.left : scenes.right;
+      var img = hero.querySelector(".hero-side--" + side + " img");
+      if (name && img && img.getAttribute("data-scene") !== name) {
+        img.src = SCENE_DIR + name + "-800.webp";
+        img.srcset = SCENE_DIR + name + "-800.webp 800w, " + SCENE_DIR + name + "-1440.webp 1440w";
+        img.setAttribute("data-scene", name);
+      }
+    });
 
-    // Welten-Einstieg
-    var worldsNav = document.getElementById("hero-worlds");
-    if (worldsNav) {
-      (CFG.worlds || []).forEach(function (w) {
+    var title = hero.querySelector(".hero-title");
+    if (title) splitWords(title, "split-w");
+
+    var doors = document.getElementById("hero-doors");
+    if (doors) {
+      (CFG.worlds || []).slice(0, 2).forEach(function (w, i) {
         var s = seriesById(w.series) || {};
-        worldsNav.appendChild(
-          el("a", { class: "world-pill", href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
-            el("span", { class: "world-pill-name", text: pick(w.name) }),
-            el("span", { class: "world-pill-genre", text: pick(w.genre) }),
-          ])
-        );
-      });
-    }
-
-    // Cover-Stapel: jeweils Band 1 jeder Reihe
-    var stack = document.getElementById("hero-covers");
-    if (stack) {
-      (CFG.series || []).slice(0, 2).forEach(function (s, i) {
-        var b = (s.books || [])[0];
-        if (!b) return;
-        var title = pick(b.title);
-        stack.appendChild(
-          el("a", { class: "hero-cover hero-cover-" + (i + 1), href: "#series-" + s.id, "aria-label": pick(s.name) }, [
-            coverImage(pick(b.cover), title, pick(s.name), b.number, s.accent),
+        doors.appendChild(
+          el("a", { class: "door", href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
+            el("span", { class: "door-num", text: (ROMAN[i] || i + 1) + " · " + t.world }),
+            el("span", { class: "door-name", text: pick(w.name) }),
+            el("span", { class: "door-genre", text: pick(w.genre) }),
           ])
         );
       });
     }
   }
 
-  // ---------- Welten ----------
-  function renderWorlds() {
-    var root = document.getElementById("worlds-list");
-    if (!root) return;
-    var roman = ["I", "II", "III", "IV", "V"];
-    (CFG.worlds || []).forEach(function (w, i) {
-      var s = seriesById(w.series) || {};
-      var name = pick(w.name);
-      var motifs = pick(w.motifs) || [];
-      var img = el("img", {
-        src: COVER_DIR + pick(w.image),
-        alt: "",
-        loading: "lazy",
-        decoding: "async",
-        style: "object-position:" + (w.focus || "50% 50%") + ";--zoom:" + (w.zoom || 1),
+  function setupHeroMotion() {
+    var hero = document.getElementById("hero");
+    if (!hero) return;
+    var content = hero.querySelector(".hero-content");
+    var target = 50;
+    var cur = 50;
+    var raf = 0;
+    function tick() {
+      cur += (target - cur) * 0.07;
+      hero.style.setProperty("--split", cur.toFixed(2));
+      hero.style.setProperty("--ka", ((cur - 36) / 28).toFixed(3));
+      if (Math.abs(target - cur) > 0.05) raf = requestAnimationFrame(tick);
+      else raf = 0;
+    }
+    if (MOTION && mqFine.matches) {
+      hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        target = clamp(50 + ((e.clientX - r.left) / r.width - 0.5) * 28, 36, 64);
+        if (!raf) raf = requestAnimationFrame(tick);
       });
-      var figure = el("figure", { class: "world-figure" }, [img]);
-      img.addEventListener("error", function () {
-        figure.classList.add("is-empty");
-        img.remove();
+      hero.addEventListener("pointerleave", function () {
+        target = 50;
+        if (!raf) raf = requestAnimationFrame(tick);
       });
-      root.appendChild(
-        el("article", { class: "world" + (i % 2 ? " world-reverse" : ""), id: "world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
-          figure,
-          el("div", { class: "world-text" }, [
-            el("p", { class: "world-index" }, [el("span", { text: roman[i] || String(i + 1) }), " " + t.world]),
-            el("h3", { class: "world-name", text: name }),
-            el("p", { class: "world-genre", text: pick(w.genre) }),
-            el("p", { class: "world-lead", text: pick(w.lead) }),
-            pick(w.text) ? el("p", { class: "world-body", text: pick(w.text) }) : null,
-            motifs.length
-              ? el(
-                  "ul",
-                  { class: "world-motifs" },
-                  motifs.map(function (m) {
-                    return el("li", { text: m });
-                  })
-                )
-              : null,
-            el("a", { class: "link-arrow", href: "#series-" + w.series, text: t.toSeries }),
-          ]),
-        ])
-      );
+    }
+    if (MOTION) {
+      onScroll(function (y, vh) {
+        if (y > vh * 1.2) return;
+        hero.style.setProperty("--hero-shift", (y * 0.35).toFixed(1) + "px");
+        hero.style.setProperty("--hero-zoom", (1.06 + (y / vh) * 0.08).toFixed(4));
+        if (content) {
+          content.style.setProperty("--content-shift", (y * -0.18).toFixed(1) + "px");
+          content.style.setProperty("--content-op", clamp(1 - y / (vh * 0.75), 0, 1).toFixed(3));
+        }
+      });
+    }
+    var canvas = hero.querySelector(".hero-dust");
+    if (canvas && MOTION) {
+      setTimeout(function () {
+      particles(canvas, hero, function (x, w) {
+        var split = cur;
+        var small = window.innerWidth <= 760;
+        return small ? null : x / w * 100 < split ? "a" : "b";
+      }, {
+        count: 46,
+        palette: { a: [255, 190, 120], b: [150, 255, 190], mix: [235, 220, 190] },
+        drift: -0.12,
+      });
+      }, 1200);
+    }
+  }
+
+  // Leichte Partikel (Staub, Asche, Sporen). Läuft nur, solange sichtbar.
+  function particles(canvas, host, sideOf, opts) {
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = 0;
+    var h = 0;
+    var list = [];
+    var running = false;
+    var raf = 0;
+    var sprites = {};
+    // Weicher Leuchtpunkt, einmal vorgezeichnet (schneller als shadowBlur)
+    function sprite(key) {
+      if (sprites[key]) return sprites[key];
+      var c = opts.palette[key] || opts.palette.mix;
+      var cv = document.createElement("canvas");
+      cv.width = cv.height = 32;
+      var g = cv.getContext("2d");
+      var grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, "rgba(" + c + ",1)");
+      grad.addColorStop(0.25, "rgba(" + c + ",0.85)");
+      grad.addColorStop(1, "rgba(" + c + ",0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 32, 32);
+      sprites[key] = cv;
+      return cv;
+    }
+    function resize() {
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(opts.count * clamp((w * h) / (1440 * 900), 0.4, 1.2));
+      list = [];
+      for (var i = 0; i < n; i++) list.push(spawn(true));
+    }
+    function spawn(anywhere) {
+      return {
+        x: Math.random() * w,
+        y: anywhere ? Math.random() * h : opts.drift < 0 ? h + 10 : -10,
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: opts.drift * (0.4 + Math.random() * 1.2),
+        a: Math.random() * 0.5 + 0.15,
+        ph: Math.random() * Math.PI * 2,
+      };
+    }
+    function frame(ts) {
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        p.ph += 0.01;
+        p.x += p.vx + Math.sin(p.ph) * 0.15;
+        p.y += p.vy;
+        if (p.y < -12 || p.y > h + 12 || p.x < -12 || p.x > w + 12) {
+          list[i] = spawn(false);
+          continue;
+        }
+        var side = sideOf ? sideOf(p.x, w) : "mix";
+        var spr = sprite(side || "mix");
+        var size = p.r * 6;
+        ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.ph * 2 + ts / 900));
+        ctx.drawImage(spr, p.x - size / 2, p.y - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    resize();
+    var rt;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(resize, 200);
+    });
+    new IntersectionObserver(function (entries) {
+      var vis = entries[0].isIntersecting;
+      if (vis && !running && !document.hidden) {
+        running = true;
+        raf = requestAnimationFrame(frame);
+      } else if (!vis && running) {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
+    }).observe(host);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        running = false;
+        cancelAnimationFrame(raf);
+      }
     });
   }
 
-  // ---------- Bücher ----------
+  // ---------- Scroll-Verteiler (ein Listener, rAF-gedrosselt) ----------
+  var scrollFns = [];
+  var scrollQueued = false;
+  function onScroll(fn) {
+    scrollFns.push(fn);
+  }
+  function runScroll() {
+    scrollQueued = false;
+    var y = window.scrollY || window.pageYOffset;
+    var vh = window.innerHeight;
+    for (var i = 0; i < scrollFns.length; i++) scrollFns[i](y, vh);
+  }
+  function queueScroll() {
+    if (!scrollQueued) {
+      scrollQueued = true;
+      requestAnimationFrame(runScroll);
+    }
+  }
+
+  // ---------- Manifest ----------
+  function renderManifest() {
+    var node = document.querySelector(".manifest-text");
+    if (!node) return;
+    var words = splitWords(node, "mw");
+    // Schlüsselwörter hervorheben
+    var keys = /^(glas|glass|cristal|linse|lens|lente|welten|worlds|mundos|schatten|shadows|sombras)/i;
+    words.forEach(function (w) {
+      if (keys.test(w.textContent)) w.classList.add("hl");
+    });
+    if (!MOTION) return;
+    var sec = node.closest(".manifest");
+    onScroll(function (y, vh) {
+      var r = sec.getBoundingClientRect();
+      var p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.1), 0, 1);
+      var n = Math.round(p * words.length * 1.15);
+      for (var i = 0; i < words.length; i++) words[i].classList.toggle("lit", i < n);
+    });
+  }
+
+  // ---------- Welten-Kapitel ----------
+  var CRACKS =
+    "M50 0 L48.6 9 L44 16 L37 21 L30 30 L26 39|M48.6 9 L53 15 L60 19 L66 27 L74 32 L83 41|M44 16 L35 13 L24 15 L14 11 L4 13|M53 15 L63 10 L75 11 L88 6 L100 8|M37 21 L33 27 L22 29 L10 35|M60 19 L68 17 L79 22 L92 21|M30 30 L36 36 L35 47|M66 27 L64 36 L70 45 L69 56|M26 39 L18 46 L13 58";
+  var CRACKS_THIN = "M44 16 L47 24 L44 31|M53 15 L55 23 L61 29|M24 15 L21 24 L12 25|M75 11 L77 19 L86 26|M35 13 L39 6 L36 0|M63 10 L66 3 L64 0";
+  var GEAR =
+    "M50 4l5.5 0 1.8 9.2a37 37 0 0 1 8.6 3.6l7.8-5.2 3.9 3.9-5.2 7.8a37 37 0 0 1 3.6 8.6l9.2 1.8v5.5l-9.2 1.8a37 37 0 0 1-3.6 8.6l5.2 7.8-3.9 3.9-7.8-5.2a37 37 0 0 1-8.6 3.6L55.5 70h-5.5l-1.8-9.2a37 37 0 0 1-8.6-3.6l-7.8 5.2-3.9-3.9 5.2-7.8a37 37 0 0 1-3.6-8.6L20.3 40.3v-5.5l9.2-1.8a37 37 0 0 1 3.6-8.6l-5.2-7.8 3.9-3.9 7.8 5.2a37 37 0 0 1 8.6-3.6z";
+
+  function fxFor(theme) {
+    var fx = el("div", { class: "chapter-fx", "aria-hidden": "true" });
+    if (theme === "glass") {
+      fx.appendChild(el("div", { class: "glass-plane" }));
+      var svg = svgEl("svg", { class: "cracks", viewBox: "0 0 100 60", preserveAspectRatio: "none" });
+      CRACKS.split("|").forEach(function (d) {
+        svg.appendChild(svgEl("path", { d: d, pathLength: "1" }));
+      });
+      CRACKS_THIN.split("|").forEach(function (d) {
+        svg.appendChild(svgEl("path", { d: d, pathLength: "1", class: "thin" }));
+      });
+      fx.appendChild(svg);
+    } else if (theme === "brass") {
+      fx.appendChild(el("div", { class: "beam" }));
+      fx.appendChild(el("div", { class: "film-edge film-edge--l" }));
+      fx.appendChild(el("div", { class: "film-edge film-edge--r" }));
+      ["gear", "gear gear--small"].forEach(function (cls) {
+        var g = svgEl("svg", { class: cls, viewBox: "15 -1 76 76" });
+        g.appendChild(svgEl("path", { d: GEAR, fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
+        g.appendChild(svgEl("circle", { cx: "52.75", cy: "37", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
+        g.appendChild(svgEl("circle", { cx: "52.75", cy: "37", r: "4", fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
+        fx.appendChild(g);
+      });
+    }
+    return fx;
+  }
+
+  function renderWorlds() {
+    var list = document.getElementById("worlds-list");
+    if (!list) return;
+    var chapters = [];
+    (CFG.worlds || []).forEach(function (w, i) {
+      var s = seriesById(w.series) || {};
+      var theme = w.theme || (i % 2 ? "brass" : "glass");
+      var scenes = (w.scenes && w.scenes.length ? w.scenes : []).slice(0, 3);
+      var motifs = pick(w.motifs) || [];
+      var sceneBox = el("div", { class: "chapter-scenes", "aria-hidden": "true" });
+      if (scenes.length) {
+        scenes.forEach(function (name, k) {
+          sceneBox.appendChild(sceneImg(name, "scene" + (k === 0 ? " is-active" : ""), "100vw"));
+        });
+      } else if (w.image) {
+        var img = el("img", { class: "scene is-active", src: COVER_DIR + pick(w.image), alt: "", loading: "lazy", decoding: "async" });
+        sceneBox.appendChild(img);
+      }
+      var steps = [
+        el("div", { class: "step is-active", "data-step": "0" }, [el("p", { class: "step-lead", text: pick(w.lead) })]),
+        pick(w.text) ? el("div", { class: "step", "data-step": "1" }, [el("p", { class: "step-body", text: pick(w.text) })]) : null,
+        el("div", { class: "step", "data-step": "2" }, [
+          motifs.length ? el("ul", { class: "motifs" }, motifs.map(function (m) { return el("li", { text: m }); })) : null,
+          el("a", { class: "btn btn-ghost", href: "#series-" + w.series }, [t.toSeries + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "→" })]),
+        ]),
+      ].filter(Boolean);
+      var ticks = el("div", { class: "chapter-ticks", "aria-hidden": "true" }, steps.map(function (_, k) { return el("i", { class: k === 0 ? "on" : "" }); }));
+      var art = el("article", {
+        class: "chapter chapter--" + theme,
+        id: "world-" + w.series,
+        "data-world": w.series,
+        style: "--accent:" + (s.accent || "#c8a063"),
+        "aria-labelledby": "world-title-" + w.series,
+      }, [
+        el("div", { class: "chapter-stage" }, [
+          sceneBox,
+          fxFor(theme),
+          el("canvas", { class: "chapter-canvas", "aria-hidden": "true" }),
+          el("div", { class: "chapter-shade", "aria-hidden": "true" }),
+          el("div", { class: "wrap chapter-ui" }, [
+            el("header", { class: "chapter-head" }, [
+              el("p", { class: "chapter-index caps" }, [el("b", { text: ROMAN[i] || String(i + 1) }), " " + t.world]),
+              el("h2", { class: "chapter-name", id: "world-title-" + w.series, text: pick(w.name) }),
+              el("p", { class: "chapter-genre", text: pick(w.genre) }),
+            ]),
+            el("div", { class: "chapter-steps" }, steps),
+          ]),
+          ticks,
+        ]),
+      ]);
+      list.appendChild(art);
+      chapters.push({ node: art, steps: steps, scenes: sceneBox.querySelectorAll(".scene"), ticks: ticks.children, theme: theme, step: 0 });
+    });
+    return chapters;
+  }
+
+  function setupChapters(chapters) {
+    if (!chapters || !chapters.length) return;
+    var scrolly = MOTION;
+    if (scrolly) root.classList.add("is-scrolly");
+    chapters.forEach(function (c) {
+      var stage = c.node.querySelector(".chapter-stage");
+      var canvas = c.node.querySelector(".chapter-canvas");
+      if (MOTION && canvas) {
+        particles(canvas, stage, null, c.theme === "glass"
+          ? { count: 70, palette: { mix: [210, 205, 200] }, drift: 0.22 }
+          : { count: 55, palette: { mix: [150, 240, 170] }, drift: -0.16 });
+      }
+      if (!scrolly) {
+        // Ohne Bewegung: alle Texte sichtbar, Risse sichtbar
+        c.node.style.setProperty("--crack", "0.4");
+        return;
+      }
+      onScroll(function (y, vh) {
+        var r = c.node.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > vh * 2) return;
+        var total = r.height - vh;
+        var p = clamp(-r.top / total, 0, 1);
+        c.node.style.setProperty("--p", p.toFixed(4));
+        if (c.theme === "glass") c.node.style.setProperty("--crack", clamp((p - 0.62) / 0.3, 0, 1).toFixed(3));
+        var n = c.steps.length;
+        var step = Math.min(n - 1, Math.floor(p * n * 0.999));
+        if (step !== c.step) {
+          c.step = step;
+          c.steps.forEach(function (s, k) {
+            s.classList.toggle("is-active", k === step);
+          });
+          for (var k = 0; k < c.ticks.length; k++) c.ticks[k].classList.toggle("on", k <= step);
+          var si = Math.min(c.scenes.length - 1, Math.round((step / Math.max(1, n - 1)) * (c.scenes.length - 1)));
+          for (var j = 0; j < c.scenes.length; j++) c.scenes[j].classList.toggle("is-active", j === si);
+        }
+      });
+    });
+  }
+
+  // ---------- Laufband ----------
+  function renderMarquee() {
+    var m = document.getElementById("marquee");
+    if (!m) return;
+    var words = [];
+    (CFG.worlds || []).forEach(function (w) {
+      words.push(pick(w.name));
+      (pick(w.motifs) || []).forEach(function (x) {
+        words.push(x);
+      });
+    });
+    if (!words.length) {
+      m.hidden = true;
+      return;
+    }
+    var track = el("div", { class: "marquee-track" });
+    for (var r = 0; r < 4; r++) {
+      words.forEach(function (w) {
+        track.appendChild(el("span", { text: w }));
+      });
+    }
+    m.appendChild(track);
+  }
+
+  // ---------- Bibliothek ----------
   function editionsRow(amazon) {
     if (!amazon || typeof amazon !== "object") return null;
     var items = LANGS.filter(function (l) {
       return isRealUrl(amazon[l]);
     });
     if (items.length < 2) return null;
-    return el("p", { class: "editions" }, [
-      el("span", { class: "editions-label", text: t.editions }),
-    ].concat(
+    return el("p", { class: "editions" }, [el("span", { class: "editions-label", text: t.editions })].concat(
       items.map(function (l) {
         return el("a", {
           href: amazon[l],
@@ -328,20 +676,39 @@
     ));
   }
 
+  function book3d(b, s, seriesName, k) {
+    var title = pick(b.title);
+    return el("div", { class: "book3d" + (k === 0 ? " is-active" : " is-right"), "data-k": String(k), "aria-hidden": k === 0 ? null : "true" }, [
+      el("div", { class: "book3d-inner" }, [
+        el("div", { class: "book3d-front" }, [coverImage(pick(b.cover), title, seriesName, b.number, s.accent)]),
+        el("div", { class: "book3d-spine" }),
+        el("div", { class: "book3d-pages" }),
+        el("div", { class: "book3d-back" }),
+      ]),
+    ]);
+  }
+
   function renderBooks() {
-    var root = document.getElementById("books-list");
-    if (!root) return;
-    (CFG.series || []).forEach(function (s) {
+    var rootEl = document.getElementById("books-list");
+    if (!rootEl) return;
+    (CFG.series || []).forEach(function (s, si) {
       var seriesName = pick(s.name);
-      var list = el("ol", { class: "shelf" });
-      (s.books || []).forEach(function (b) {
+      var books = s.books || [];
+      var visual = el("div", { class: "showcase-visual" }, [el("div", { class: "showcase-glow", "aria-hidden": "true" }), el("div", { class: "showcase-floor", "aria-hidden": "true" })]);
+      var info = el("div", { class: "showcase-info" });
+      var tabs = el("div", { class: "vol-tabs", role: "tablist", "aria-label": t.volumes + ": " + seriesName });
+      var books3d = [];
+      var panels = [];
+      var tabBtns = [];
+
+      books.forEach(function (b, k) {
         var title = pick(b.title);
         var amazon = pickExact(b.amazon);
         var deLink = b.amazon && b.amazon.de;
         var release = pickExact(b.release);
         var actions = [];
         if (isRealUrl(amazon)) {
-          actions.push(el("a", { class: "btn btn-primary", href: amazon, target: "_blank", rel: "noopener nofollow", text: t.buy }));
+          actions.push(el("a", { class: "btn btn-primary magnetic", href: amazon, target: "_blank", rel: "noopener nofollow" }, [t.buy + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]));
         } else {
           var soon = LANG === "de" ? t.comingSoon + " " + release : t.langEdition + " " + t.comingSoon + " " + release;
           actions.push(el("span", { class: "status", text: soon.trim() }));
@@ -349,33 +716,110 @@
             actions.push(el("a", { class: "btn btn-quiet", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: t.deEdition }));
           }
         }
-        list.appendChild(
-          el("li", { class: "book" }, [
-            el("div", { class: "book-cover" }, [coverImage(pick(b.cover), title, seriesName, b.number, s.accent)]),
-            el("div", { class: "book-info" }, [
-              el("p", { class: "book-number", text: t.volume + " " + (b.number || "") }),
-              el("h4", { class: "book-title", text: title }),
-              pick(b.hook) ? el("p", { class: "book-hook", text: pick(b.hook) }) : null,
-              el("div", { class: "book-actions" }, actions),
-              editionsRow(b.amazon),
-            ]),
-          ])
-        );
+        var pid = "vol-" + s.id + "-" + k;
+        var tid = "tab-" + s.id + "-" + k;
+        var bk = book3d(b, s, seriesName, k);
+        visual.appendChild(bk);
+        books3d.push(bk);
+        var panel = el("div", { class: "vol", id: pid, role: "tabpanel", "aria-labelledby": tid, hidden: k !== 0 }, [
+          el("p", { class: "vol-number caps", text: t.volume + " " + (b.number || k + 1) }),
+          el("h4", { class: "vol-title", text: title }),
+          pick(b.hook) ? el("p", { class: "vol-hook", text: pick(b.hook) }) : null,
+          el("div", { class: "vol-actions" }, actions),
+          editionsRow(b.amazon),
+        ]);
+        info.appendChild(panel);
+        panels.push(panel);
+        var btn = el("button", { class: "vol-tab", type: "button", role: "tab", id: tid, "aria-controls": pid, "aria-selected": k === 0 ? "true" : "false", tabindex: k === 0 ? "0" : "-1" }, [
+          coverImage(pick(b.cover), "", seriesName, b.number, s.accent),
+          el("span", {}, [el("span", { class: "vol-tab-num", text: t.volume + " " + (b.number || k + 1) }), el("span", { class: "vol-tab-title", text: title })]),
+        ]);
+        tabs.appendChild(btn);
+        tabBtns.push(btn);
+      });
+
+      var glow = visual.querySelector(".showcase-glow");
+      function select(k, focus) {
+        books3d.forEach(function (bk, j) {
+          bk.classList.toggle("is-active", j === k);
+          bk.classList.toggle("is-left", j < k);
+          bk.classList.toggle("is-right", j > k);
+          if (j === k) bk.removeAttribute("aria-hidden");
+          else bk.setAttribute("aria-hidden", "true");
+        });
+        panels.forEach(function (p, j) {
+          p.hidden = j !== k;
+        });
+        tabBtns.forEach(function (b, j) {
+          b.setAttribute("aria-selected", j === k ? "true" : "false");
+          b.tabIndex = j === k ? 0 : -1;
+        });
+        if (focus) tabBtns[k].focus();
+        var c = pick((books[k] || {}).cover);
+        if (glow && c) glow.style.backgroundImage = 'url("' + COVER_DIR + c + '")';
+      }
+      tabBtns.forEach(function (b, k) {
+        b.addEventListener("click", function () {
+          select(k);
+        });
+        b.addEventListener("keydown", function (e) {
+          var n = tabBtns.length;
+          var to = null;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") to = (k + 1) % n;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") to = (k - 1 + n) % n;
+          else if (e.key === "Home") to = 0;
+          else if (e.key === "End") to = n - 1;
+          if (to !== null) {
+            e.preventDefault();
+            select(to, true);
+          }
+        });
+      });
+      // 3D-Neigung mit der Maus
+      if (MOTION && mqFine.matches) {
+        visual.addEventListener("pointermove", function (e) {
+          var r = visual.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          books3d.forEach(function (bk) {
+            bk.style.setProperty("--ry", (x * 34).toFixed(2) + "deg");
+            bk.style.setProperty("--rx", (y * -14).toFixed(2) + "deg");
+            bk.style.setProperty("--gloss", (60 - x * 80).toFixed(1) + "%");
+          });
+        });
+        visual.addEventListener("pointerleave", function () {
+          books3d.forEach(function (bk) {
+            bk.style.setProperty("--ry", "0deg");
+            bk.style.setProperty("--rx", "0deg");
+            bk.style.setProperty("--gloss", "60%");
+          });
+        });
+      }
+      // Klick aufs Buch: Kauflink des aktiven Bands
+      visual.addEventListener("click", function (e) {
+        if (!e.target.closest(".book3d.is-active")) return;
+        var k = books3d.indexOf(e.target.closest(".book3d"));
+        var link = panels[k] && panels[k].querySelector("a.btn");
+        if (link) link.click();
       });
 
       var seriesLink = pickExact(s.amazon);
-      root.appendChild(
-        el("section", { class: "series", id: "series-" + s.id, style: "--accent:" + (s.accent || "#c8a063") }, [
-          el("header", { class: "series-head" }, [
+      var section = el("section", { class: "shelf-series", id: "series-" + s.id, "data-world": s.id, style: "--accent:" + (s.accent || "#c8a063") }, [
+        el("div", { class: "wrap" }, [
+          el("header", { class: "series-head", "data-reveal": "" }, [
             el("div", {}, [
+              el("span", { class: "caps", text: t.series + " " + (ROMAN[si] || si + 1) }),
               el("h3", { class: "series-name", text: seriesName }),
               el("p", { class: "series-genre", text: pick(s.genre) }),
             ]),
             isRealUrl(seriesLink) ? el("a", { class: "link-arrow", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy }) : null,
           ]),
-          list,
-        ])
-      );
+          el("div", { class: "showcase", "data-reveal": "" }, [visual, info]),
+          tabs,
+        ]),
+      ]);
+      rootEl.appendChild(section);
+      select(0);
     });
   }
 
@@ -489,21 +933,6 @@
     }
   }
 
-  // ---------- Autor ----------
-  function renderAuthor() {
-    var photoEl = document.getElementById("author-photo");
-    if (photoEl) {
-      var photo = get("author.photo");
-      if (photo) {
-        photoEl.textContent = "";
-        photoEl.appendChild(el("img", { src: "../assets/img/" + photo, alt: get("author.name") || "", loading: "lazy" }));
-      } else {
-        photoEl.textContent = get("author.monogram") || (get("author.name") || "").replace(/[^A-ZÄÖÜ]/g, "").slice(0, 2);
-      }
-    }
-    renderSocial();
-  }
-
   // ---------- Social-Media-Icons (Pfade: Simple Icons, CC0) ----------
   var SOCIAL = [
     ["instagram", "Instagram"],
@@ -572,6 +1001,178 @@
     });
   }
 
+  // ---------- Autor ----------
+  function renderAuthor() {
+    var photoEl = document.getElementById("author-photo");
+    if (photoEl) {
+      var photo = get("author.photo");
+      if (photo) {
+        photoEl.textContent = "";
+        photoEl.appendChild(el("img", { src: "../assets/img/" + photo, alt: get("author.name") || "", loading: "lazy" }));
+      } else {
+        photoEl.textContent = get("author.monogram") || (get("author.name") || "").replace(/[^A-ZÄÖÜ]/g, "").slice(0, 2);
+      }
+    }
+    var ring = document.querySelector(".seal-ring textPath");
+    if (ring) {
+      var name = (get("author.name") || "").toUpperCase();
+      ring.textContent = (name + " · " + t.ring.toUpperCase()).repeat(2).slice(0, 82);
+    }
+    renderSocial();
+  }
+
+  // ---------- Klang (standardmäßig aus, nur nach Klick) ----------
+  function setupSound() {
+    var btn = document.getElementById("sound-toggle");
+    if (!btn) return;
+    var cfg = CFG.sound || {};
+    var tracks = {};
+    (CFG.worlds || []).forEach(function (w) {
+      if (w.music && w.music.file) tracks[w.series] = { file: w.music.file, title: w.music.title || "", name: pick(w.name) };
+    });
+    var worldIds = Object.keys(tracks);
+    if (cfg.enabled === false || !worldIds.length) return;
+    btn.hidden = false;
+    var label = btn.querySelector(".sound-label");
+    var now = btn.querySelector(".sound-now");
+    var maxVol = clamp(typeof cfg.volume === "number" ? cfg.volume : 0.5, 0.05, 1);
+    var on = false;
+    var current = worldIds[0];
+    var playing = null;
+    var players = {};
+    var ac = null;
+
+    function player(id) {
+      if (players[id]) return players[id];
+      var a = new Audio();
+      a.src = AUDIO_DIR + tracks[id].file;
+      a.loop = true;
+      a.preload = "auto";
+      a.crossOrigin = "anonymous";
+      var p = { audio: a, gain: null };
+      if (ac) {
+        try {
+          var src = ac.createMediaElementSource(a);
+          p.gain = ac.createGain();
+          p.gain.gain.value = 0;
+          src.connect(p.gain).connect(ac.destination);
+        } catch (err) {
+          p.gain = null;
+        }
+      }
+      if (!p.gain) a.volume = 0;
+      players[id] = p;
+      return p;
+    }
+    function fade(p, to, ms, done) {
+      if (p.gain) {
+        var g = p.gain.gain;
+        var nowT = ac.currentTime;
+        g.cancelScheduledValues(nowT);
+        g.setValueAtTime(g.value, nowT);
+        g.linearRampToValueAtTime(to, nowT + ms / 1000);
+        clearTimeout(p.timer);
+        p.timer = setTimeout(function () {
+          if (done) done();
+        }, ms + 30);
+        return;
+      }
+      var a = p.audio;
+      var from = a.volume;
+      var start = performance.now();
+      cancelAnimationFrame(p.raf);
+      (function step(ts) {
+        var k = clamp((ts - start) / ms, 0, 1);
+        a.volume = clamp(from + (to - from) * k, 0, 1);
+        if (k < 1) p.raf = requestAnimationFrame(step);
+        else if (done) done();
+      })(start);
+    }
+    function play(id) {
+      if (playing === id) return;
+      var old = playing ? players[playing] : null;
+      if (old) {
+        fade(old, 0, 1600, function () {
+          old.audio.pause();
+        });
+      }
+      playing = id;
+      var p = player(id);
+      var pr = p.audio.play();
+      if (pr && pr.catch) {
+        pr.catch(function () {
+          setOn(false);
+        });
+      }
+      fade(p, maxVol, 2200);
+      now.textContent = "♪ " + tracks[id].title + (tracks[id].name ? " · " + tracks[id].name : "");
+      var s = seriesById(id);
+      btn.style.setProperty("--accent", (s && s.accent) || "");
+    }
+    function stopAll() {
+      Object.keys(players).forEach(function (id) {
+        var p = players[id];
+        fade(p, 0, 900, function () {
+          p.audio.pause();
+        });
+      });
+      playing = null;
+    }
+    function setOn(v) {
+      on = v;
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? t.soundOff : t.soundOn);
+      btn.title = on ? t.soundOff : t.soundOn;
+      if (label) label.textContent = btn.getAttribute("data-label") || label.textContent;
+      if (on) play(current);
+      else stopAll();
+    }
+    btn.setAttribute("aria-label", t.soundOn);
+    btn.title = t.soundOn;
+    btn.addEventListener("click", function () {
+      if (!on && !ac) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          try {
+            ac = new AC();
+          } catch (err) {
+            ac = null;
+          }
+        }
+      }
+      if (ac && ac.state === "suspended") ac.resume();
+      setOn(!on);
+    });
+    // Welt im Blick -> passender Track
+    var seen = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        seen[e.target.getAttribute("data-world") + "|" + (e.target.id || "")] = e.isIntersecting ? e.intersectionRatio : 0;
+      });
+      var best = null;
+      var bestR = 0;
+      Object.keys(seen).forEach(function (k) {
+        if (seen[k] > bestR) {
+          bestR = seen[k];
+          best = k.split("|")[0];
+        }
+      });
+      if (best && tracks[best] && best !== current) {
+        current = best;
+        if (on) play(current);
+      }
+    }, { threshold: [0, 0.25, 0.5, 0.75] });
+    document.querySelectorAll("[data-world]").forEach(function (n) {
+      if (!n.classList.contains("hero-side")) io.observe(n);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!on || !playing) return;
+      var p = players[playing];
+      if (document.hidden) p.audio.pause();
+      else p.audio.play().catch(function () {});
+    });
+  }
+
   // ---------- Rahmen ----------
   function setupLangSwitch() {
     document.querySelectorAll("[data-lang-link]").forEach(function (a) {
@@ -589,25 +1190,98 @@
   function setupNav() {
     var btn = document.getElementById("nav-toggle");
     var nav = document.getElementById("site-nav");
-    if (!btn || !nav) return;
-    btn.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    nav.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () {
+    if (btn && nav) {
+      var close = function () {
         nav.classList.remove("open");
         btn.setAttribute("aria-expanded", "false");
-      });
-    });
-    var header = document.querySelector(".site-header");
-    if (header) {
-      var onScroll = function () {
-        header.classList.toggle("is-scrolled", window.scrollY > 24);
+        document.body.style.overflow = "";
       };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
+      btn.addEventListener("click", function () {
+        var open = nav.classList.toggle("open");
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        document.body.style.overflow = open ? "hidden" : "";
+      });
+      nav.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", close);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+          close();
+          btn.focus();
+        }
+      });
     }
+    var header = document.querySelector(".site-header");
+    var bar = document.querySelector(".progress span");
+    var lastY = 0;
+    onScroll(function (y, vh) {
+      if (header) {
+        header.classList.toggle("is-scrolled", y > 24);
+        var navOpen = nav && nav.classList.contains("open");
+        header.classList.toggle("is-hidden", MOTION && !navOpen && y > vh * 0.9 && y > lastY + 2);
+        if (y < lastY - 2) header.classList.remove("is-hidden");
+      }
+      if (bar) {
+        var max = document.documentElement.scrollHeight - vh;
+        bar.style.setProperty("--p", max > 0 ? (y / max).toFixed(4) : "0");
+      }
+      lastY = y;
+    });
+    // aktiver Menüpunkt
+    var links = document.querySelectorAll('.site-nav > a[href^="#"]');
+    if (links.length && "IntersectionObserver" in window) {
+      var map = {};
+      links.forEach(function (a) {
+        map[a.getAttribute("href").slice(1)] = a;
+      });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var a = map[e.target.id];
+          if (a) a.classList.toggle("is-active", e.isIntersecting);
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      Object.keys(map).forEach(function (id) {
+        var n = document.getElementById(id);
+        if (n) io.observe(n);
+      });
+    }
+  }
+  function setupReveal() {
+    var nodes = document.querySelectorAll("[data-reveal]");
+    if (!MOTION || !("IntersectionObserver" in window)) {
+      nodes.forEach(function (n) {
+        n.classList.add("in");
+      });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    nodes.forEach(function (n) {
+      io.observe(n);
+    });
+  }
+  function setupMagnetic() {
+    if (!MOTION || !mqFine.matches) return;
+    document.addEventListener("pointermove", function (e) {
+      var m = e.target.closest && e.target.closest(".magnetic");
+      if (!m) return;
+      var r = m.getBoundingClientRect();
+      m.style.setProperty("--mx", ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + "px");
+      m.style.setProperty("--my", ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px");
+    });
+    document.addEventListener("pointerout", function (e) {
+      var m = e.target.closest && e.target.closest(".magnetic");
+      if (m && !m.contains(e.relatedTarget)) {
+        m.style.setProperty("--mx", "0px");
+        m.style.setProperty("--my", "0px");
+      }
+    });
   }
   function misc() {
     if (CFG.showExampleNotice) {
@@ -623,16 +1297,43 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function init() {
+    CFG = window.SITE_CONFIG || {};
+    if (MOTION) root.classList.add("is-motion");
+    // 1. Sofort: alles, was im ersten Bildschirm sichtbar ist
     fillText();
     renderHero();
-    renderWorlds();
-    renderBooks();
-    renderNewsletter();
-    renderAuthor();
     setupLangSwitch();
     setupNav();
-    misc();
-    document.documentElement.classList.add("is-ready");
-  });
+    window.addEventListener("scroll", queueScroll, { passive: true });
+    window.addEventListener("resize", queueScroll, { passive: true });
+    requestAnimationFrame(function () {
+      root.classList.add("is-ready");
+      // 2. Nach dem ersten Bild: restliche Abschnitte aufbauen
+      setTimeout(function () {
+        renderManifest();
+        var chapters = renderWorlds();
+        renderMarquee();
+        renderBooks();
+        renderNewsletter();
+        renderAuthor();
+        setupHeroMotion();
+        setupChapters(chapters);
+        setupReveal();
+        setupMagnetic();
+        setupSound();
+        misc();
+        runScroll();
+        // Sprungmarke (#books usw.) erst jetzt anspringen, da der Inhalt nun steht
+        if (location.hash.length > 1) {
+          var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (target) target.scrollIntoView();
+        }
+      }, 0);
+    });
+  }
+
+  // config.js wird im <head> parallel geladen (window.__cfg); hier warten wir darauf.
+  var ready = window.__cfg && typeof window.__cfg.then === "function" ? window.__cfg : Promise.resolve();
+  ready.then(init, init);
 })();
