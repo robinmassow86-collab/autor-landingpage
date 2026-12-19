@@ -106,7 +106,7 @@ window.SITE_CONFIG = {
       image: "glashimmel-band3-de.jpg",
       scenes: ["glashimmel-leiter", "glashimmel-urgewalt", "glashimmel-turm"],
       theme: "glass",
-      music: { file: "cold-ash-choir.m4a", title: "Cold Ash Choir" },
+      music: { file: "glashimmel-ost-02.mp3", title: "Glashimmel OST 02" },
       focus: "50% 72%",
       zoom: 1.3,
       lead: {
@@ -132,7 +132,7 @@ window.SITE_CONFIG = {
       image: "kino-band3-de.jpg",
       scenes: ["kino-linse", "kino-stadt", "kino-tribunal"],
       theme: "brass",
-      music: { file: "choir-in-the-fog.m4a", title: "Choir in the Fog" },
+      music: { file: "glashimmel-ost-08.mp3", title: "Glashimmel OST 08" },
       focus: "50% 82%",
       zoom: 1.6,
       lead: {
