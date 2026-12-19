@@ -1008,7 +1008,24 @@
       var photo = get("author.photo");
       if (photo) {
         photoEl.textContent = "";
-        photoEl.appendChild(el("img", { src: "../assets/img/" + photo, alt: get("author.name") || "", loading: "lazy" }));
+        var img = el("img", {
+          src: "../assets/img/" + photo,
+          alt: get("author.photoAlt") || get("author.name") || "",
+          loading: "lazy",
+          decoding: "async",
+          width: "800",
+          height: "800",
+        });
+        // Varianten "<name>-400/-800/-1200.webp" automatisch als srcset anbieten
+        var m = /^(.*)-(400|800|1200)\.webp$/.exec(photo);
+        if (m) {
+          img.setAttribute("srcset", [400, 800, 1200].map(function (w) {
+            return "../assets/img/" + m[1] + "-" + w + ".webp " + w + "w";
+          }).join(", "));
+          img.setAttribute("sizes", "(max-width: 760px) 66vw, 260px");
+        }
+        photoEl.appendChild(img);
+        photoEl.classList.add("has-photo");
       } else {
         photoEl.textContent = get("author.monogram") || (get("author.name") || "").replace(/[^A-ZÄÖÜ]/g, "").slice(0, 2);
       }

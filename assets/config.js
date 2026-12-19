@@ -35,7 +35,10 @@ window.SITE_CONFIG = {
       es: "M. Robin escribe ciencia ficción, steampunk y fantasía urbana: historias de personas que miran donde otros apartan la vista. Hasta ahora, dos series: la Trilogía Cielo de Cristal y la serie Kino.",
     },
     // Autorenfoto (Datei in assets/img/, z. B. "autor.jpg"). Leer = Monogramm.
-    photo: "",
+    // Heißt die Datei "<name>-800.webp", werden -400/-1200 automatisch als srcset genutzt.
+    photo: "autor-800.webp",
+    // Alternativtext fürs Foto (leer = Autorname).
+    photoAlt: "",
     // Monogramm, solange kein Foto da ist.
     monogram: "MR",
   },
