@@ -1632,6 +1632,33 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 40%;
+}
+/* Autorenfoto: Messingrand, feine Strichellinie und Innenvignette über dem Bild */
+.seal-core.has-photo {
+  border: 2px solid var(--brass);
+  box-shadow:
+    0 0 0 6px rgba(13, 11, 9, 0.85),
+    0 0 0 7px var(--brass-lo),
+    0 30px 80px -20px rgba(201, 160, 99, 0.3);
+}
+.seal-core.has-photo img {
+  filter: saturate(0.88) contrast(1.04);
+}
+.seal-core.has-photo::before {
+  z-index: 2;
+  inset: 4%;
+  border-color: rgba(231, 196, 138, 0.4);
+}
+.seal-core.has-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 36px rgba(13, 11, 9, 0.75);
+  background: radial-gradient(circle at 50% 42%, transparent 58%, rgba(201, 160, 99, 0.12) 100%);
+  pointer-events: none;
 }
 .author .caps {
   color: var(--brass);
