@@ -1874,23 +1874,10 @@ p {
 /* ---------- Fußzeile ---------- */
 .site-footer {
   position: relative;
-  padding: clamp(4rem, 10vh, 7rem) 0 2.4rem;
+  padding: 2.4rem 0;
   background: var(--ink-2);
   border-top: 1px solid var(--line);
   overflow: hidden;
-}
-.footer-mark {
-  display: block;
-  margin-bottom: clamp(2.5rem, 6vh, 4rem);
-  font-family: var(--f-display);
-  font-weight: 300;
-  font-size: clamp(4.5rem, 17vw, 15rem);
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(201, 160, 99, 0.35);
-  white-space: nowrap;
-  user-select: none;
 }
 .footer-inner {
   display: flex;
