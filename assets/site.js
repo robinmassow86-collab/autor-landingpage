@@ -998,6 +998,12 @@
       if (items.length) wrap.appendChild(iconRow());
       wrap.hidden = !wrap.children.length;
     });
+    document.querySelectorAll(".hero-social").forEach(function (wrap) {
+      var old = wrap.querySelector(".social-icons");
+      if (old) old.remove();
+      if (items.length) wrap.appendChild(iconRow());
+      wrap.hidden = !items.length;
+    });
     document.querySelectorAll(".footer-social").forEach(function (wrap) {
       wrap.textContent = "";
       if (items.length) wrap.appendChild(iconRow());
