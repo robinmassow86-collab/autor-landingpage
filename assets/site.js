@@ -1328,7 +1328,8 @@
   // Musik soll von selbst laufen. Browser erlauben Ton aber meist erst nach
   // einer Berührung/Taste: dann startet sie bei der ersten Interaktion
   // (Tippen, Klick, Taste). Wer sie per Knopf ausschaltet, bleibt auch bei
-  // späteren Besuchen stumm (localStorage "site-sound" = "off").
+  // späteren Besuchen stumm (localStorage "site-music" = "off"; neuer Schlüssel seit 20.12.,
+  // damit ein versehentliches "Aus" aus der alten Fassung nicht hängen bleibt).
   function setupSound() {
     var btn = document.getElementById("sound-toggle");
     if (!btn) return;
@@ -1349,15 +1350,16 @@
 
     function pref() {
       try {
-        return localStorage.getItem("site-sound");
+        return localStorage.getItem("site-music");
       } catch (err) {
         return null;
       }
     }
     function savePref(v) {
       try {
-        if (v === "off") localStorage.setItem("site-sound", "off");
-        else localStorage.removeItem("site-sound");
+        localStorage.removeItem("site-sound");
+        if (v === "off") localStorage.setItem("site-music", "off");
+        else localStorage.removeItem("site-music");
       } catch (err) {
         /* privater Modus */
       }
@@ -1572,14 +1574,20 @@
     }
 
     btn.addEventListener("click", function () {
-      if (!on) document.dispatchEvent(new CustomEvent("site:music", { detail: { playing: true } }));
+      // Hört man gerade keine Musik (z. B. weil eine Hörprobe läuft oder der Start noch
+      // nicht geklappt hat), schaltet der Knopf sie EIN – nie versehentlich dauerhaft aus.
+      var next = !isPlaying();
+      if (next) document.dispatchEvent(new CustomEvent("site:music", { detail: { playing: true } }));
       voiceHeld = false;
       clearTimeout(resumeTimer);
       disarm();
-      if (!on) ensureContext();
-      var next = !on;
+      if (next) ensureContext();
       savePref(next ? "on" : "off");
-      setOn(next);
+      if (next) {
+        render(true);
+        playing = null;
+        play(current);
+      } else setOn(false);
     });
     // Welt im Blick -> passender Track
     var seen = {};
@@ -1614,6 +1622,9 @@
         if (on) {
           voiceHeld = true;
           stopAll(350);
+          btn.setAttribute("aria-pressed", "false");
+          btn.setAttribute("aria-label", t.soundOn);
+          btn.title = t.soundOn;
         }
         return;
       }
@@ -1623,6 +1634,7 @@
         if (voiceActive) return;
         if (voiceHeld) {
           voiceHeld = false;
+          render(on);
           if (on && pref() !== "off") play(current);
         } else if (armed && !on) {
           // Musik lief noch nicht: nach der Hörprobe darf sie jetzt starten
