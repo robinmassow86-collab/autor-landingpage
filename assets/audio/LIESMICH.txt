@@ -1,3 +1,7 @@
 Musik für den Klang-Schalter der Landingpage (startet immer stumm, erst nach Klick).
 Eigene Tracks von Robin Massow, erstellt mit Suno Pro (kommerzielle Nutzung lizenziert),
 als AAC 96 kbit/s komprimiert. Zuordnung pro Welt in assets/config.js (worlds[].music).
+
+Hörproben (Ordner hoerprobe/): kurze Ausschnitte aus dem Hörbuch des Autors (eigene Aufnahmen,
+mit KI-Stimme erzeugt), mono MP3 80 kbit/s, -16 LUFS. Starten nur nach Klick. Zuordnung in
+assets/config.js (listen.samples). Das vollständige Hörbuch liegt NICHT im Repo.

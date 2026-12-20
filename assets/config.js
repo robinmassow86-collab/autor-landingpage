@@ -177,6 +177,42 @@ window.SITE_CONFIG = {
     },
   },
 
+  // ------------------------------------------------------------ HÖRPROBE --
+  // Abschnitt "Hörprobe" unter den Büchern. Spielt NIE von selbst, erst nach Klick.
+  // Pro Eintrag: series + book (0 = Band 1) für Cover/Titel, file = Datei in
+  // assets/audio/, label = Kapitel, duration = Länge in Sekunden,
+  // peaks = Wellenform (wird beim Schneiden automatisch erzeugt, darf leer sein).
+  // Neue Hörprobe: kurze MP3 (1–2 Min., mono) nach assets/audio/hoerprobe/ legen
+  // und hier einen Eintrag ergänzen. enabled: false blendet den Abschnitt aus.
+  // Das Audio ist deutsch; EN/ES zeigen automatisch "Audio in German".
+  listen: {
+    enabled: true,
+    kicker: { de: "Hörprobe", en: "Audio sample", es: "Muestra de audio" },
+    text: {
+      de: "Die ersten Minuten jedes Bandes, vorgelesen. Kopfhörer auf – und hinein in eine Welt unter einem Himmel aus Glas.",
+      en: "The opening minutes of each book, read aloud in German. Put your headphones on and step beneath a sky of glass.",
+      es: "Los primeros minutos de cada libro, leídos en voz alta en alemán. Ponte los auriculares y entra en un mundo bajo un cielo de cristal.",
+    },
+    samples: [
+      {
+        series: "glashimmel",
+        book: 0,
+        label: { de: "Kapitel 1 – Der Himmelsputzer", en: "Chapter 1 – Der Himmelsputzer", es: "Capítulo 1 – Der Himmelsputzer" },
+        file: "hoerprobe/glashimmel-b1-kapitel-01.mp3",
+        duration: 102.0,
+        peaks: "sbs3iy3rsqqls9qso6lmlpetovnss6mqjnwptz5uhsppvunqltlqoxrrqdvuslrptjhmniuotaqmhpsiuhtsjqrsnpfilijs",
+      },
+      {
+        series: "glashimmel",
+        book: 1,
+        label: { de: "Prolog – Der Riss im Garten", en: "Prologue – Der Riss im Garten", es: "Prólogo – Der Riss im Garten" },
+        file: "hoerprobe/glashimmel-b2-prolog.mp3",
+        duration: 114.9,
+        peaks: "jjflnjdndrennuupuqnonlhfetovqgsm9umglzjqljvoipefejlljasinftimjojelpimjpjlpcpndlikrjsllqimojhkfjh",
+      },
+    ],
+  },
+
   // ------------------------------------------------------------- SOCIAL --
   social: {
     // Profile als vollständige URL; leere Einträge werden nicht angezeigt.
