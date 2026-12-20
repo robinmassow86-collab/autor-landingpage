@@ -60,7 +60,7 @@
       listenPause: "Hörprobe anhalten",
       listenSeek: "Position in der Hörprobe",
       listenChoose: "Hörprobe wählen",
-      listenFrom: "Aus dem Hörbuch",
+      listenFrom: "Vorgelesen",
       listenAudioLang: "",
     },
     en: {
@@ -102,7 +102,7 @@
       listenPause: "Pause audio sample",
       listenSeek: "Position in the audio sample",
       listenChoose: "Choose a sample",
-      listenFrom: "From the audiobook",
+      listenFrom: "Read aloud",
       listenAudioLang: "Audio in German",
     },
     es: {
@@ -144,7 +144,7 @@
       listenPause: "Pausar muestra de audio",
       listenSeek: "Posición en la muestra de audio",
       listenChoose: "Elegir muestra",
-      listenFrom: "Del audiolibro",
+      listenFrom: "Leído en voz alta",
       listenAudioLang: "Audio en alemán",
     },
   };

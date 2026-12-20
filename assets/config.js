@@ -210,6 +210,14 @@ window.SITE_CONFIG = {
         duration: 114.9,
         peaks: "jjflnjdndrennuupuqnonlhfetovqgsm9umglzjqljvoipefejlljasinftimjojelpimjpjlpcpndlikrjsllqimojhkfjh",
       },
+      {
+        series: "glashimmel",
+        book: 2,
+        label: { de: "Prolog – Das Fundament der Lüge", en: "Prologue – Das Fundament der Lüge", es: "Prólogo – Das Fundament der Lüge" },
+        file: "hoerprobe/glashimmel-b3-prolog.mp3",
+        duration: 55.9,
+        peaks: "3u3ml33apkld3gnb3meojh4k9jgh8kkifpjifong3cl3ljhiie73rlljrijfjcb3lg3h3iklnfzjljhoaqoqok44oopc3hl4",
+      },
     ],
   },
 
