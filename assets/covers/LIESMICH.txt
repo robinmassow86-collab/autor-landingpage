@@ -15,3 +15,7 @@ Kino
 
 Reihenbilder: vorerst Band 1 der jeweiligen Sprache (in config.js änderbar).
 Keine Bilder direkt von Amazon verlinken.
+
+Ladezeit (seit 20.12.2026): Zu jedem Cover gibt es zusätzlich <name>-400.webp und <name>-800.webp.
+Die Seite lädt bevorzugt diese kleinen WebP-Dateien und fällt auf die JPG zurück, wenn sie fehlen.
+Neues Cover? Einfach die JPG hochladen – es funktioniert sofort. Die WebP-Varianten kann Claude nachziehen.
