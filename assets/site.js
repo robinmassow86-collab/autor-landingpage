@@ -1190,7 +1190,7 @@
       audio.src = AUDIO_DIR + x.file;
       audio.preload = "none";
       cover.textContent = "";
-      if (info.b) cover.appendChild(coverImage(pick(info.b.cover), bookTitle, seriesName, number, info.s.accent, "", true, "(max-width: 760px) 40vw, 220px"));
+      if (info.b) cover.appendChild(coverImage(pick(info.b.cover), bookTitle, seriesName, number, info.s.accent, "", true, "(max-width: 760px) 68px, 104px"));
       box.style.setProperty("--accent", (info.s && info.s.accent) || "");
       meta.textContent = [t.listenFrom, number ? t.volume + " " + number : "", bookTitle].filter(Boolean).join(" · ");
       title.textContent = pick(x.label) || "";
@@ -1273,13 +1273,9 @@
     });
 
     box.appendChild(el("div", { class: "listen-deck" }, [
-      cover,
-      el("div", { class: "listen-main" }, [
-        meta,
-        title,
-        el("div", { class: "listen-controls" }, [playBtn, el("div", { class: "listen-track" }, [wave, el("div", { class: "listen-times" }, [timeNow, timeAll])])]),
-        note,
-      ]),
+      el("div", { class: "listen-head" }, [cover, el("div", { class: "listen-heading" }, [meta, title])]),
+      el("div", { class: "listen-controls" }, [playBtn, el("div", { class: "listen-track" }, [wave, el("div", { class: "listen-times" }, [timeNow, timeAll])])]),
+      note,
     ]));
     if (samples.length > 1) box.appendChild(list);
     select(0, false);
