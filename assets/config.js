@@ -81,8 +81,8 @@ window.SITE_CONFIG = {
   },
 
   // --------------------------------------------------------------- KLANG --
-  // Dezenter Klang-Schalter unten rechts. Startet IMMER stumm, Musik erst nach
-  // Klick. Pro Welt läuft der Track aus worlds[].music (Dateien in assets/audio/).
+  // Musik-Knopf in der Kopfzeile. Musik startet automatisch (spätestens beim ersten
+  // Tippen), Ausschalten wird gemerkt. Pro Welt läuft der Track aus worlds[].music.
   // enabled: false = Schalter komplett ausblenden. volume: 0.1 (leise) bis 1.
   sound: { enabled: true, volume: 0.5 },
 
