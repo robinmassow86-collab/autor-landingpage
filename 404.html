@@ -2,14 +2,14 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";h.setAttribute("data-theme",t)})(document.documentElement);</script>
+  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark"){var hr=new Date().getHours();t=hr>=7&&hr<19?"light":"dark"}h.setAttribute("data-theme",t)})(document.documentElement);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0908">
   <title>404 – Seite nicht gefunden</title>
   <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
   <meta name="robots" content="noindex">
-  <link rel="stylesheet" href="/assets/style.css?v=20261220-2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261220-3">
   <style>
     .lost { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 2rem;
             background: radial-gradient(ellipse at 50% 40%, rgba(201, 160, 99, 0.12), transparent 60%), var(--ink); }

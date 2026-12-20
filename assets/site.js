@@ -1284,10 +1284,10 @@
   // ---------- Rahmen ----------
   // ---------- Hell/Dunkel (Tag/Nacht) ----------
   // Startwert setzt schon das Inline-Script im <head> (kein Aufblitzen).
-  // Ohne eigene Wahl folgt die Seite dem System; eine Wahl wird gespeichert.
+  // Ohne eigene Wahl folgt die Seite der Uhrzeit des Geräts: 7–19 Uhr Tag (hell),
+  // sonst Nacht (dunkel). Eine eigene Wahl wird gespeichert und hat Vorrang.
   function setupTheme() {
     var btn = document.getElementById("theme-toggle");
-    var mqLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
     var meta = document.querySelector('meta[name="theme-color"]');
     function stored() {
       try {
@@ -1296,6 +1296,10 @@
       } catch (e) {
         return null;
       }
+    }
+    function byClock() {
+      var h = new Date().getHours();
+      return h >= 7 && h < 19 ? "light" : "dark";
     }
     function current() {
       return root.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -1337,11 +1341,10 @@
       }
     }
     paint();
-    if (mqLight && mqLight.addEventListener) {
-      mqLight.addEventListener("change", function (e) {
-        if (!stored()) apply(e.matches ? "light" : "dark");
-      });
-    }
+    // Wer die Seite über 7 bzw. 19 Uhr hinweg offen hat, bekommt den Wechsel mit
+    setInterval(function () {
+      if (!stored()) apply(byClock());
+    }, 60000);
     if (!btn) return;
     btn.hidden = false;
     btn.addEventListener("click", function () {
