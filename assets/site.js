@@ -56,6 +56,12 @@
       themeLight: "Tag",
       toLight: "Helles Design einschalten",
       toDark: "Dunkles Design einschalten",
+      listenPlay: "Hörprobe abspielen",
+      listenPause: "Hörprobe anhalten",
+      listenSeek: "Position in der Hörprobe",
+      listenChoose: "Hörprobe wählen",
+      listenFrom: "Vorgelesen",
+      listenAudioLang: "",
     },
     en: {
       buy: "Buy on Amazon",
@@ -92,6 +98,12 @@
       themeLight: "Day",
       toLight: "Switch to light design",
       toDark: "Switch to dark design",
+      listenPlay: "Play audio sample",
+      listenPause: "Pause audio sample",
+      listenSeek: "Position in the audio sample",
+      listenChoose: "Choose a sample",
+      listenFrom: "Read aloud",
+      listenAudioLang: "Audio in German",
     },
     es: {
       buy: "Comprar en Amazon",
@@ -128,6 +140,12 @@
       themeLight: "Día",
       toLight: "Activar diseño claro",
       toDark: "Activar diseño oscuro",
+      listenPlay: "Reproducir muestra de audio",
+      listenPause: "Pausar muestra de audio",
+      listenSeek: "Posición en la muestra de audio",
+      listenChoose: "Elegir muestra",
+      listenFrom: "Leído en voz alta",
+      listenAudioLang: "Audio en alemán",
     },
   };
   var t = T[LANG];
@@ -1086,6 +1104,187 @@
     }
   }
 
+  // ---------- Hörprobe (Hörbuch-Ausschnitte, kein Autoplay) ----------
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+  }
+  function renderListen() {
+    var cfg = CFG.listen || {};
+    var section = document.getElementById("listen");
+    var box = document.getElementById("listen-box");
+    var samples = (cfg.samples || []).filter(function (x) {
+      return x && x.file;
+    });
+    if (!section || !box || cfg.enabled === false || !samples.length) return;
+    section.hidden = false;
+    document.querySelectorAll('[data-requires="listen"]').forEach(function (n) {
+      n.hidden = false;
+    });
+    var audio = new Audio();
+    audio.preload = "none";
+    var current = -1;
+    var BARS = 96;
+
+    var cover = el("div", { class: "listen-cover" });
+    var meta = el("p", { class: "listen-meta caps" });
+    var title = el("h3", { class: "listen-title" });
+    var playBtn = el("button", { class: "listen-play", type: "button", "aria-label": t.listenPlay }, [
+      el("span", { class: "listen-play-ring", "aria-hidden": "true" }),
+      el("span", { class: "listen-play-icon", "aria-hidden": "true" }),
+    ]);
+    var bars = el("div", { class: "listen-bars", "aria-hidden": "true" });
+    var seek = el("input", { class: "listen-seek", type: "range", min: "0", max: "1000", step: "1", value: "0", "aria-label": t.listenSeek });
+    var wave = el("div", { class: "listen-wave" }, [bars, seek]);
+    var timeNow = el("span", { class: "listen-now", text: "0:00" });
+    var timeAll = el("span", { class: "listen-all" });
+    var note = el("p", { class: "listen-note" });
+    var list = el("div", { class: "listen-list", role: "group", "aria-label": t.listenChoose });
+    var items = [];
+
+    function bookOf(x) {
+      var s = seriesById(x.series);
+      var b = s && (s.books || [])[x.book || 0];
+      return { s: s, b: b };
+    }
+    function peaksOf(x) {
+      var str = String(x.peaks || "");
+      var out = [];
+      for (var i = 0; i < BARS; i++) {
+        var c = str.charAt(Math.floor((i * str.length) / BARS));
+        var v = c ? parseInt(c, 36) / 35 : 0.35 + 0.3 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.37));
+        out.push(clamp(isNaN(v) ? 0.4 : v, 0.08, 1));
+      }
+      return out;
+    }
+    function drawBars(x) {
+      bars.textContent = "";
+      peaksOf(x).forEach(function (v) {
+        var i = el("i");
+        i.style.setProperty("--h", (v * 100).toFixed(1) + "%");
+        bars.appendChild(i);
+      });
+    }
+    function setProgress(k) {
+      k = clamp(k || 0, 0, 1);
+      wave.style.setProperty("--p", (k * 100).toFixed(2) + "%");
+      seek.value = String(Math.round(k * 1000));
+      var dur = audio.duration && isFinite(audio.duration) ? audio.duration : samples[current].duration || 0;
+      seek.setAttribute("aria-valuetext", fmtTime(k * dur) + " / " + fmtTime(dur));
+    }
+    function setPlaying(on) {
+      box.classList.toggle("is-playing", on);
+      playBtn.setAttribute("aria-label", on ? t.listenPause : t.listenPlay);
+      document.dispatchEvent(new CustomEvent("site:voice", { detail: { playing: on } }));
+    }
+    function select(k, autoplay) {
+      if (k === current) return;
+      var wasPlaying = !audio.paused;
+      audio.pause();
+      current = k;
+      var x = samples[k];
+      var info = bookOf(x);
+      var seriesName = info.s ? pick(info.s.name) : "";
+      var bookTitle = info.b ? pick(info.b.title) : "";
+      var number = info.b ? info.b.number || (x.book || 0) + 1 : "";
+      audio.src = AUDIO_DIR + x.file;
+      audio.preload = "none";
+      cover.textContent = "";
+      if (info.b) cover.appendChild(coverImage(pick(info.b.cover), bookTitle, seriesName, number, info.s.accent, "", true, "(max-width: 760px) 40vw, 220px"));
+      box.style.setProperty("--accent", (info.s && info.s.accent) || "");
+      meta.textContent = [t.listenFrom, number ? t.volume + " " + number : "", bookTitle].filter(Boolean).join(" · ");
+      title.textContent = pick(x.label) || "";
+      timeAll.textContent = fmtTime(x.duration);
+      timeNow.textContent = "0:00";
+      note.textContent = [pick(x.note), t.listenAudioLang].filter(Boolean).join(" · ");
+      note.hidden = !note.textContent;
+      drawBars(x);
+      setProgress(0);
+      items.forEach(function (b, j) {
+        b.setAttribute("aria-pressed", j === k ? "true" : "false");
+      });
+      if (autoplay || wasPlaying) play();
+    }
+    function play() {
+      var pr = audio.play();
+      if (pr && pr.catch) pr.catch(function () {
+        setPlaying(false);
+      });
+    }
+    playBtn.addEventListener("click", function () {
+      if (audio.paused) play();
+      else audio.pause();
+    });
+    audio.addEventListener("play", function () {
+      setPlaying(true);
+    });
+    audio.addEventListener("pause", function () {
+      setPlaying(false);
+    });
+    audio.addEventListener("ended", function () {
+      setPlaying(false);
+      setProgress(0);
+      timeNow.textContent = "0:00";
+    });
+    audio.addEventListener("loadedmetadata", function () {
+      if (isFinite(audio.duration)) timeAll.textContent = fmtTime(audio.duration);
+    });
+    audio.addEventListener("timeupdate", function () {
+      if (!audio.duration || !isFinite(audio.duration)) return;
+      setProgress(audio.currentTime / audio.duration);
+      timeNow.textContent = fmtTime(audio.currentTime);
+    });
+    seek.addEventListener("input", function () {
+      var k = Number(seek.value) / 1000;
+      wave.style.setProperty("--p", (k * 100).toFixed(2) + "%");
+      var dur = audio.duration && isFinite(audio.duration) ? audio.duration : samples[current].duration || 0;
+      timeNow.textContent = fmtTime(k * dur);
+      if (audio.duration && isFinite(audio.duration)) audio.currentTime = k * audio.duration;
+      else {
+        audio.preload = "metadata";
+        audio.addEventListener("loadedmetadata", function once() {
+          audio.removeEventListener("loadedmetadata", once);
+          audio.currentTime = k * audio.duration;
+        });
+        audio.load();
+      }
+    });
+    // andere Tonquellen (Klang-Schalter) melden sich ebenfalls – dann Hörprobe anhalten
+    document.addEventListener("site:music", function (e) {
+      if (e.detail && e.detail.playing && !audio.paused) audio.pause();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden && !audio.paused) audio.pause();
+    });
+
+    samples.forEach(function (x, k) {
+      var info = bookOf(x);
+      var number = info.b ? info.b.number || (x.book || 0) + 1 : "";
+      var b = el("button", { class: "listen-item", type: "button", "aria-pressed": "false" }, [
+        el("span", { class: "listen-item-num caps", text: number ? t.volume + " " + number : "" }),
+        el("span", { class: "listen-item-title", text: pick(x.label) || "" }),
+        el("span", { class: "listen-item-time", text: fmtTime(x.duration) }),
+      ]);
+      b.addEventListener("click", function () {
+        select(k, true);
+      });
+      list.appendChild(b);
+      items.push(b);
+    });
+
+    box.appendChild(el("div", { class: "listen-deck" }, [
+      cover,
+      el("div", { class: "listen-main" }, [
+        meta,
+        title,
+        el("div", { class: "listen-controls" }, [playBtn, el("div", { class: "listen-track" }, [wave, el("div", { class: "listen-times" }, [timeNow, timeAll])])]),
+        note,
+      ]),
+    ]));
+    if (samples.length > 1) box.appendChild(list);
+    select(0, false);
+  }
+
   // ---------- Autor ----------
   function renderAuthor() {
     var photoEl = document.getElementById("author-photo");
@@ -1290,6 +1489,8 @@
       });
     }
     function onGesture(e) {
+      // Tipp auf die Hörprobe startet keine Musik (die Stimme hat Vorrang)
+      if (e.target && e.target.closest && e.target.closest("#listen-box")) return;
       if (btn.contains(e.target)) {
         // Erster Tipp direkt auf den Knopf: der Knopf entscheidet selbst
         disarm();
@@ -1331,6 +1532,8 @@
     }
 
     btn.addEventListener("click", function () {
+      if (!on) document.dispatchEvent(new CustomEvent("site:music", { detail: { playing: true } }));
+      voiceHeld = false;
       disarm();
       if (!on) ensureContext();
       var next = !on;
@@ -1358,6 +1561,18 @@
     }, { threshold: [0, 0.25, 0.5, 0.75] });
     document.querySelectorAll("[data-world]").forEach(function (n) {
       if (!n.classList.contains("hero-side")) io.observe(n);
+    });
+    // Hörprobe startet -> Musik ausblenden, danach wieder einblenden
+    var voiceHeld = false;
+    document.addEventListener("site:voice", function (e) {
+      var speaking = !!(e.detail && e.detail.playing);
+      if (speaking && on && playing) {
+        voiceHeld = true;
+        stopAll();
+      } else if (!speaking && voiceHeld) {
+        voiceHeld = false;
+        if (on) play(current);
+      }
     });
     document.addEventListener("visibilitychange", function () {
       if (!on || !playing) return;
@@ -1602,6 +1817,7 @@
       var chapters = renderWorlds();
       renderMarquee();
       renderBooks();
+      renderListen();
       renderNewsletter();
       renderAuthor();
       renderFinale();
