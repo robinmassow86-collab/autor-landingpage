@@ -156,6 +156,27 @@ window.SITE_CONFIG = {
     },
   ],
 
+  // ----------------------------------------------------------- SCHLUSS --
+  // Letzter großer Abschnitt vor der Fußzeile: ein Band als Einstieg mit Kauf-Knopf.
+  // series = id der Reihe (unten bei series), book = 0 für Band 1, 1 für Band 2 …
+  // enabled: false blendet den Abschnitt aus. Leere Texte = Standardtext der Seite.
+  finale: {
+    enabled: true,
+    series: "glashimmel",
+    book: 0,
+    kicker: { de: "Der Anfang", en: "The beginning", es: "El comienzo" },
+    title: {
+      de: "Jede Reise beginnt mit der ersten Sprosse.",
+      en: "Every journey begins with the first rung.",
+      es: "Todo viaje empieza con el primer peldaño.",
+    },
+    text: {
+      de: "Band 1 der Glashimmel-Trilogie – als E-Book bei Amazon. Ein Diebstahl, eine endlose Leiter ins Licht und ein Himmel, der nicht zerbrechen darf.",
+      en: "Book 1 of the Glass Sky Trilogy – as an e-book on Amazon. One theft, an endless ladder into the light and a sky that must not break.",
+      es: "Libro 1 de la Trilogía Cielo de Cristal, en e-book en Amazon. Un robo, una escalera infinita hacia la luz y un cielo que no debe romperse.",
+    },
+  },
+
   // ------------------------------------------------------------- SOCIAL --
   social: {
     // Profile als vollständige URL; leere Einträge werden nicht angezeigt.

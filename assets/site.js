@@ -236,10 +236,13 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
-  function coverImage(file, title, seriesName, number, accent, extraClass, lazy) {
+  // Cover: bevorzugt <name>-400/-800.webp (kleiner), Rückfall auf die JPG, dann Platzhalter.
+  function coverImage(file, title, seriesName, number, accent, extraClass, lazy, sizes) {
     var fallback = placeholderCover(title, seriesName, number, accent);
+    var base = file ? String(file).replace(/\.(jpe?g|png)$/i, "") : "";
+    var hasWebp = file && base !== file;
     var img = el("img", {
-      src: file ? COVER_DIR + file : fallback,
+      src: file ? COVER_DIR + (hasWebp ? base + "-800.webp" : file) : fallback,
       alt: title,
       loading: lazy === false ? "eager" : "lazy",
       decoding: "async",
@@ -247,14 +250,28 @@
       height: "1280",
       class: (extraClass || "") + (file ? "" : " is-placeholder"),
     });
+    if (hasWebp) {
+      img.setAttribute("srcset", COVER_DIR + base + "-400.webp 400w, " + COVER_DIR + base + "-800.webp 800w");
+      img.setAttribute("sizes", sizes || "(max-width: 760px) 60vw, 330px");
+    }
     img.setAttribute("alt", title || "");
+    var step = 0;
     img.addEventListener("error", function () {
-      if (img.getAttribute("src") !== fallback) {
+      step++;
+      img.removeAttribute("srcset");
+      if (step === 1 && hasWebp) {
+        img.setAttribute("src", COVER_DIR + file);
+      } else if (img.getAttribute("src") !== fallback) {
         img.setAttribute("src", fallback);
         img.classList.add("is-placeholder");
       }
     });
     return img;
+  }
+  function coverThumb(file) {
+    if (!file) return "";
+    var base = String(file).replace(/\.(jpe?g|png)$/i, "");
+    return COVER_DIR + (base !== file ? base + "-400.webp" : file);
   }
 
   // ---------- Einfache Felder: data-cfg / data-cfg-href ----------
@@ -302,6 +319,17 @@
 
     var title = hero.querySelector(".hero-title");
     if (title) splitWords(title, "split-w");
+    // Kicker in Einzelbegriffe teilen: bricht mobil sauber um, ohne verwaiste Trennpunkte
+    var kicker = hero.querySelector(".hero-kicker");
+    if (kicker && kicker.textContent.indexOf("·") !== -1) {
+      var parts = kicker.textContent.split("·").map(function (x) { return x.trim(); }).filter(Boolean);
+      kicker.textContent = "";
+      var row = el("span", { class: "kicker-row" });
+      parts.forEach(function (x) {
+        row.appendChild(el("span", { class: "kw", text: x }));
+      });
+      kicker.appendChild(row);
+    }
 
     var doors = document.getElementById("hero-doors");
     if (doors) {
@@ -731,7 +759,7 @@
         info.appendChild(panel);
         panels.push(panel);
         var btn = el("button", { class: "vol-tab", type: "button", role: "tab", id: tid, "aria-controls": pid, "aria-selected": k === 0 ? "true" : "false", tabindex: k === 0 ? "0" : "-1" }, [
-          coverImage(pick(b.cover), "", seriesName, b.number, s.accent),
+          coverImage(pick(b.cover), "", seriesName, b.number, s.accent, "", true, "64px"),
           el("span", {}, [el("span", { class: "vol-tab-num", text: t.volume + " " + (b.number || k + 1) }), el("span", { class: "vol-tab-title", text: title })]),
         ]);
         tabs.appendChild(btn);
@@ -756,7 +784,7 @@
         });
         if (focus) tabBtns[k].focus();
         var c = pick((books[k] || {}).cover);
-        if (glow && c) glow.style.backgroundImage = 'url("' + COVER_DIR + c + '")';
+        if (glow && c) glow.style.backgroundImage = 'url("' + coverThumb(c) + '")';
       }
       tabBtns.forEach(function (b, k) {
         b.addEventListener("click", function () {
@@ -1011,6 +1039,41 @@
     });
   }
 
+  // ---------- Schlussakt: erster Band als Einstieg ----------
+  function renderFinale() {
+    var sec = document.getElementById("finale");
+    if (!sec) return;
+    var f = CFG.finale || {};
+    if (f.enabled === false) {
+      sec.hidden = true;
+      return;
+    }
+    var s = seriesById(f.series || ((CFG.series || [])[0] || {}).id) || (CFG.series || [])[0];
+    if (!s) {
+      sec.hidden = true;
+      return;
+    }
+    var b = (s.books || [])[f.book || 0];
+    if (!b) return;
+    sec.style.setProperty("--accent", s.accent || "#c8a063");
+    var title = pick(b.title);
+    var holder = document.getElementById("finale-book");
+    if (holder) {
+      holder.textContent = "";
+      var cover = coverImage(pick(b.cover), title, pick(s.name), b.number, s.accent, "", true, "(max-width: 760px) 52vw, 300px");
+      holder.appendChild(el("div", { class: "finale-cover" }, [cover]));
+    }
+    var box = document.getElementById("finale-actions");
+    var link = pickExact(b.amazon);
+    if (!isRealUrl(link) && b.amazon) link = b.amazon.de;
+    if (box && isRealUrl(link)) {
+      box.insertBefore(
+        el("a", { class: "btn btn-primary magnetic", href: link, target: "_blank", rel: "noopener nofollow" }, [t.buy + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]),
+        box.firstChild
+      );
+    }
+  }
+
   // ---------- Autor ----------
   function renderAuthor() {
     var photoEl = document.getElementById("author-photo");
@@ -1043,7 +1106,13 @@
     var ring = document.querySelector(".seal-ring textPath");
     if (ring) {
       var name = (get("author.name") || "").toUpperCase();
-      ring.textContent = (name + " · " + t.ring.toUpperCase()).repeat(2).slice(0, 82);
+      // genau eine Runde, per textLength exakt auf den Kreis verteilt (keine Überlappung)
+      ring.textContent = name + " · " + t.ring.toUpperCase();
+      var txt = ring.parentNode;
+      txt.setAttribute("textLength", "796");
+      txt.setAttribute("lengthAdjust", "spacing");
+      ring.setAttribute("textLength", "796");
+      ring.setAttribute("lengthAdjust", "spacing");
     }
     renderSocial();
   }
@@ -1350,6 +1419,7 @@
       renderBooks();
       renderNewsletter();
       renderAuthor();
+      renderFinale();
       setupHeroMotion();
       setupChapters(chapters);
       setupReveal();

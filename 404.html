@@ -3,24 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0908">
   <title>404 – Seite nicht gefunden</title>
   <link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
   <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/style.css?v=20261220-1">
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
-           background: #07090f; color: #efe6d2; font-family: Georgia, serif; padding: 2rem; }
-    h1 { font-size: 4rem; margin: 0; color: #c9a45c; letter-spacing: .1em; }
-    a { display: inline-block; margin: .4rem; padding: .6rem 1.2rem; border: 1px solid #c9a45c;
-        border-radius: 999px; color: #e7c987; text-decoration: none; }
-    a:hover { background: #c9a45c; color: #1a1405; }
+    .lost { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 2rem;
+            background: radial-gradient(ellipse at 50% 40%, rgba(201, 160, 99, 0.12), transparent 60%), var(--ink); }
+    .lost-num { font-family: var(--f-display); font-weight: 300; font-size: clamp(6rem, 22vw, 13rem); line-height: .9; color: transparent;
+                background: linear-gradient(180deg, #fff1c8 0%, #e4bd73 35%, #8d6326 60%, #d8b067 80%); -webkit-background-clip: text; background-clip: text; }
+    .lost p { max-width: 36rem; margin: 1.4rem auto 0; color: var(--paper-dim); font-family: var(--f-display); font-style: italic; font-size: 1.25rem; line-height: 1.5; }
+    .lost .hero-actions { margin-top: 2.4rem; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>404</h1>
-    <p>Diese Seite ist im Äther verschollen. · This page was lost in the aether. · Esta página se perdió en el éter.</p>
-    <p id="links"></p>
+  <main class="lost">
+    <div>
+      <p class="caps" style="color:var(--brass);font-style:normal;font-family:var(--f-caps);font-size:.72rem;margin:0 0 1rem">M. Robin</p>
+      <h1 class="lost-num">404</h1>
+      <p>Diese Seite ist im Äther verschollen.<br>This page was lost in the aether.<br>Esta página se perdió en el éter.</p>
+      <div class="hero-actions" id="links"></div>
+    </div>
   </main>
   <script>
     // Funktioniert auch unter einem Unterpfad (z. B. /REPONAME/) auf GitHub Pages.
@@ -30,7 +35,7 @@
       if (location.hostname.slice(-10) === ".github.io" && parts.length) base = "/" + parts[0] + "/";
       var l = [["de", "Deutsch"], ["en", "English"], ["es", "Español"]];
       document.getElementById("links").innerHTML = l.map(function (x) {
-        return '<a href="' + base + x[0] + '/">' + x[1] + "</a>";
+        return '<a class="btn btn-quiet" href="' + base + x[0] + '/" hreflang="' + x[0] + '">' + x[1] + "</a>";
       }).join("");
     })();
   </script>

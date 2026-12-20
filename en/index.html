@@ -27,7 +27,7 @@
   <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="../assets/scenes/glashimmel-leiter-800.webp" imagesrcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, 64vw" fetchpriority="high">
-  <link rel="stylesheet" href="../assets/style.css?v=20261219-3">
+  <link rel="stylesheet" href="../assets/style.css?v=20261220-1">
   <script>
     (function (d) {
       var h = d.documentElement;
@@ -41,7 +41,7 @@
       });
     })(document);
   </script>
-  <script src="../assets/site.js?v=20261219-3" defer></script>
+  <script src="../assets/site.js?v=20261220-1" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "M. Robin", "alternateName": "Robin Massow", "url": "https://robinmassow.com/en/", "jobTitle": "Author", "sameAs": ["https://www.instagram.com/robin_massow_autor/", "https://bsky.app/profile/robinmassow.bsky.social", "https://mastodon.social/@robinmassow", "https://www.tiktok.com/@robin.massow", "https://www.youtube.com/@robinmassow", "https://robinmassow.tumblr.com/", "https://www.facebook.com/profile.php?id=61597556044811", "https://www.pinterest.com/robin_massow_autor/", "https://www.goodreads.com/user/show/207264304-robin-massow", "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks"]}</script>
 </head>
 <body id="top">
@@ -79,13 +79,13 @@
         <a class="btn btn-primary magnetic" href="#books">See the books</a>
         <a class="btn btn-ghost" href="#worlds">Explore the worlds</a>
       </div>
-      <div class="hero-social" aria-label="Follow" hidden><span class="hero-social-label caps">Follow</span></div>
+      <div class="hero-social" role="group" aria-label="Follow" hidden><span class="hero-social-label caps">Follow</span></div>
     </div>
     <nav class="hero-doors" id="hero-doors" aria-label="Worlds"></nav>
     <a class="scroll-cue" href="#manifest" aria-hidden="true" tabindex="-1">Scroll</a>
   </section>
 
-  <section class="manifest" id="manifest" aria-label="Two worlds">
+  <section class="manifest" id="manifest" aria-label="Manifesto">
     <div class="wrap">
       <p class="caps">Two worlds</p>
       <p class="manifest-text" data-cfg="manifest">Two series, two worlds. A sky of glass, smooth and endless, that must never break. And a city that reveals only through the right lens who dwells in its shadows.</p>
@@ -133,15 +133,42 @@
       </div>
     </div>
   </section>
+
+  <section class="finale" id="finale" aria-labelledby="finale-title">
+    <div class="finale-stage" aria-hidden="true"><img src="../assets/scenes/glashimmel-turm-800.webp" srcset="../assets/scenes/glashimmel-turm-800.webp 800w, ../assets/scenes/glashimmel-turm-1440.webp 1440w" sizes="100vw" alt="" width="1440" height="1100" loading="lazy" decoding="async"></div>
+    <div class="wrap finale-inner">
+      <div class="finale-book" id="finale-book" data-reveal></div>
+      <div class="finale-copy" data-reveal style="--d:.12s">
+        <p class="caps" data-cfg="finale.kicker">The beginning</p>
+        <h2 id="finale-title" data-cfg="finale.title">Every journey begins with the first rung.</h2>
+        <p class="finale-text" data-cfg="finale.text">Book 1 of the Glass Sky Trilogy – as an e-book on Amazon. One theft, an endless ladder into the light and a sky that must not break.</p>
+        <div class="finale-actions" id="finale-actions"><a class="btn btn-quiet" href="#books">See all books</a></div>
+      </div>
+    </div>
+  </section>
 </main>
 <footer class="site-footer">
-  <div class="wrap footer-inner">
-    <span>&copy; <span data-year></span> <span data-cfg="legal.fullName">Robin Massow</span></span>
-    <nav class="footer-links">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" data-cfg="author.name">M. Robin</a>
+      <p class="footer-tag" data-cfg="hero.kicker"></p>
+    </div>
+    <nav class="footer-col" aria-label="Site">
+      <a href="#worlds">Worlds</a>
+      <a href="#books">Books</a>
+      <a href="#author">Author</a>
+    </nav>
+    <nav class="footer-col footer-links" aria-label="Legal">
       <a href="imprint.html">Imprint</a>
       <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms of service</a>
+      <a href="terms.html">Terms</a>
     </nav>
+    <a class="to-top" href="#top"><span>Back to top</span><i aria-hidden="true"></i></a>
+  </div>
+  <div class="wrap footer-base">
+    <span>&copy; <span data-year></span> <span data-cfg="legal.fullName">Robin Massow</span></span>
+    <span class="footer-made">Set with care – no cookies, no tracking.</span>
+    <span class="lang-switch caps"><a href="../de/" data-lang-link="de" hreflang="de" lang="de">DE</a><a href="../en/" data-lang-link="en" hreflang="en" lang="en">EN</a><a href="../es/" data-lang-link="es" hreflang="es" lang="es">ES</a></span>
     <p class="amazon-note">As an Amazon Associate I earn from qualifying purchases.</p>
   </div>
 </footer>
