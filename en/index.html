@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";h.setAttribute("data-theme",t)})(document.documentElement);</script>
+  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark"){var hr=new Date().getHours();t=hr>=7&&hr<19?"light":"dark"}h.setAttribute("data-theme",t)})(document.documentElement);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>M. Robin – Science Fiction, Steampunk &amp; Urban Fantasy</title>
   <meta name="description" content="M. Robin writes science fiction, steampunk and urban fantasy: the Glass Sky Trilogy and the Kino series. In German, English and Spanish.">
@@ -28,7 +28,7 @@
   <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="../assets/scenes/glashimmel-leiter-800.webp" imagesrcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, 64vw" fetchpriority="high">
-  <link rel="stylesheet" href="../assets/style.css?v=20261220-2">
+  <link rel="stylesheet" href="../assets/style.css?v=20261220-3">
   <script>
     (function (d) {
       var h = d.documentElement;
@@ -42,7 +42,7 @@
       });
     })(document);
   </script>
-  <script src="../assets/site.js?v=20261220-2" defer></script>
+  <script src="../assets/site.js?v=20261220-3" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "M. Robin", "alternateName": "Robin Massow", "url": "https://robinmassow.com/en/", "jobTitle": "Author", "sameAs": ["https://www.instagram.com/robin_massow_autor/", "https://bsky.app/profile/robinmassow.bsky.social", "https://mastodon.social/@robinmassow", "https://www.tiktok.com/@robin.massow", "https://www.youtube.com/@robinmassow", "https://robinmassow.tumblr.com/", "https://www.facebook.com/profile.php?id=61597556044811", "https://www.pinterest.com/robin_massow_autor/", "https://www.goodreads.com/user/show/207264304-robin-massow", "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks"]}</script>
 </head>
 <body id="top">

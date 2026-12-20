@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";h.setAttribute("data-theme",t)})(document.documentElement);</script>
+  <script>(function(h){var t;try{t=localStorage.getItem("site-theme")}catch(e){}if(t!=="light"&&t!=="dark"){var hr=new Date().getHours();t=hr>=7&&hr<19?"light":"dark"}h.setAttribute("data-theme",t)})(document.documentElement);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>M. Robin – Science-Fiction, Steampunk &amp; Urban Fantasy</title>
   <meta name="description" content="M. Robin – Science-Fiction, Steampunk &amp; Urban Fantasy. Deutsch · English · Español">
@@ -33,7 +33,7 @@
       location.replace(lang + "/");
     })();
   </script>
-  <link rel="stylesheet" href="assets/style.css?v=20261220-2">
+  <link rel="stylesheet" href="assets/style.css?v=20261220-3">
 </head>
 <body>
   <main class="lang-picker">
