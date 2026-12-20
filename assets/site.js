@@ -1377,7 +1377,15 @@
       }
     }
     function player(id) {
-      if (players[id]) return players[id];
+      var have = players[id];
+      // Spieler ohne Lautstärke-Knoten (vor dem ersten Tippen entstanden) neu bauen,
+      // sobald es einen AudioContext gibt – sonst klappt auf iPhones kein Ein-/Ausblenden
+      if (have && !have.gain && ac && have.audio.paused) {
+        have.audio.removeAttribute("src");
+        delete players[id];
+        have = null;
+      }
+      if (have) return have;
       var a = new Audio();
       a.src = AUDIO_DIR + tracks[id].file;
       a.loop = true;
@@ -1422,8 +1430,11 @@
         else if (done) done();
       })(start);
     }
-    function play(id, onFail) {
-      if (playing === id) return;
+    function play(id, onFail, onOk) {
+      if (playing === id) {
+        if (onOk) onOk();
+        return;
+      }
       var old = playing ? players[playing] : null;
       if (old) {
         fade(old, 0, 1600, function () {
@@ -1432,22 +1443,25 @@
       }
       playing = id;
       var p = player(id);
+      if (ac && ac.state === "suspended") ac.resume();
       var pr = p.audio.play();
-      if (pr && pr.catch) {
-        pr.catch(function () {
+      if (pr && pr.then) {
+        pr.then(function () {
+          if (onOk) onOk();
+        }, function () {
           if (playing === id) playing = null;
           if (onFail) onFail();
           else render(false);
         });
-      }
+      } else if (onOk) onOk();
       fade(p, maxVol, 2200);
       var s = seriesById(id);
       btn.style.setProperty("--accent", (s && s.accent) || "");
     }
-    function stopAll() {
+    function stopAll(ms) {
       Object.keys(players).forEach(function (id) {
         var p = players[id];
-        fade(p, 0, 900, function () {
+        fade(p, 0, ms || 900, function () {
           p.audio.pause();
         });
       });
@@ -1459,9 +1473,9 @@
       btn.setAttribute("aria-label", on ? t.soundOff : t.soundOn);
       btn.title = on ? t.soundOff : t.soundOn;
     }
-    function setOn(v, onFail) {
+    function setOn(v, onFail, onOk) {
       render(v);
-      if (on) play(current, onFail);
+      if (on) play(current, onFail, onOk);
       else stopAll();
     }
     function nudge() {
@@ -1475,29 +1489,22 @@
     }
 
     // Automatischer Start
-    var GESTURES = ["pointerdown", "keydown", "touchend"];
+    // Browser (Chrome, Safari, Firefox) erlauben Ton ohne vorherige Interaktion fast nie.
+    // Daher: sofort versuchen; klappt das nicht, bei JEDER echten Geste erneut versuchen
+    // (Tippen, Klick, Taste), bis die Musik wirklich läuft. Reines Scrollen/Wischen zählt
+    // für die Browser nicht als Erlaubnis – das kann keine Webseite umgehen.
+    var GESTURES = ["pointerdown", "mousedown", "pointerup", "touchend", "click", "keydown"];
     var armed = false;
+    var trying = false;
+    var voiceActive = false;
+    var voiceHeld = false;
+    var resumeTimer = 0;
     function disarm() {
       if (!armed) return;
       armed = false;
       GESTURES.forEach(function (ev) {
         document.removeEventListener(ev, onGesture, true);
       });
-    }
-    function onGesture(e) {
-      // Tipp auf die Hörprobe startet keine Musik (die Stimme hat Vorrang)
-      if (e.target && e.target.closest && e.target.closest("#listen-box")) return;
-      if (btn.contains(e.target)) {
-        // Erster Tipp direkt auf den Knopf: der Knopf entscheidet selbst
-        disarm();
-        return;
-      }
-      if (e.type === "keydown" && (e.key === "Escape" || e.key === "Tab")) return;
-      disarm();
-      if (on || pref() === "off") return;
-      ensureContext();
-      setOn(true);
-      nudge();
     }
     function arm() {
       if (armed) return;
@@ -1506,30 +1513,68 @@
         document.addEventListener(ev, onGesture, true);
       });
     }
+    function isPlaying() {
+      return !!(on && playing && players[playing] && !players[playing].audio.paused);
+    }
+    function tryStart(withNudge) {
+      if (trying || isPlaying() || pref() === "off" || voiceActive) return;
+      trying = true;
+      ensureContext();
+      render(true);
+      play(current, function () {
+        // noch nicht erlaubt -> beim nächsten Tippen erneut
+        trying = false;
+        render(false);
+      }, function () {
+        trying = false;
+        disarm();
+        if (withNudge) nudge();
+      });
+    }
+    function onGesture(e) {
+      if (isPlaying()) {
+        disarm();
+        return;
+      }
+      var tg = e.target && e.target.closest ? e.target : null;
+      // Tipp auf die Hörprobe startet keine Musik (die Stimme hat Vorrang)
+      if (tg && tg.closest("#listen-box")) return;
+      // Erster Tipp direkt auf den Knopf: der Knopf entscheidet selbst
+      if (tg && btn.contains(tg)) {
+        disarm();
+        return;
+      }
+      if (e.type === "keydown" && (e.key === "Escape" || e.key === "Tab" || e.ctrlKey || e.metaKey || e.altKey)) return;
+      if (pref() === "off") {
+        disarm();
+        return;
+      }
+      // Gesten ohne Erlaubnis (z. B. Finger auf dem Display beim Wischen) überspringen
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      tryStart(true);
+    }
     render(false);
     if (pref() !== "off") {
-      // Erlaubt der Browser Ton sofort, läuft die Musik direkt; sonst beim ersten Tippen.
       arm();
+      // Erlaubt der Browser Ton sofort (z. B. Stammbesucher in Chrome), läuft die Musik direkt.
       setOn(true, function () {
         render(false);
-        // Spieler verwerfen, damit er nach dem ersten Tippen sauber mit Lautstärkeregelung neu entsteht
+        // Spieler verwerfen, damit er beim ersten Tippen sauber mit Lautstärkeregelung neu entsteht
         Object.keys(players).forEach(function (k) {
           players[k].audio.pause();
+          players[k].audio.removeAttribute("src");
           delete players[k];
         });
+      }, function () {
+        disarm();
+        nudge();
       });
-      // Wenn's sofort geklappt hat, Hinweis zeigen und auf Gesten verzichten
-      setTimeout(function () {
-        if (on && playing && !players[playing].audio.paused) {
-          disarm();
-          nudge();
-        }
-      }, 1200);
     }
 
     btn.addEventListener("click", function () {
       if (!on) document.dispatchEvent(new CustomEvent("site:music", { detail: { playing: true } }));
       voiceHeld = false;
+      clearTimeout(resumeTimer);
       disarm();
       if (!on) ensureContext();
       var next = !on;
@@ -1552,23 +1597,38 @@
       });
       if (best && tracks[best] && best !== current) {
         current = best;
-        if (on) play(current);
+        if (on && !voiceActive && !voiceHeld && !trying) play(current);
       }
     }, { threshold: [0, 0.25, 0.5, 0.75] });
     document.querySelectorAll("[data-world]").forEach(function (n) {
       if (!n.classList.contains("hero-side")) io.observe(n);
     });
-    // Hörprobe startet -> Musik ausblenden, danach wieder einblenden
-    var voiceHeld = false;
+    // Hörprobe läuft -> Musik sofort ausblenden und anhalten.
+    // Hörprobe pausiert/endet -> Musik kurz danach wieder einblenden,
+    // außer sie wurde per Knopf ausgeschaltet.
     document.addEventListener("site:voice", function (e) {
       var speaking = !!(e.detail && e.detail.playing);
-      if (speaking && on && playing) {
-        voiceHeld = true;
-        stopAll();
-      } else if (!speaking && voiceHeld) {
-        voiceHeld = false;
-        if (on) play(current);
+      clearTimeout(resumeTimer);
+      if (speaking) {
+        voiceActive = true;
+        if (on) {
+          voiceHeld = true;
+          stopAll(350);
+        }
+        return;
       }
+      voiceActive = false;
+      // kurze Pause abwarten (Wechsel zwischen Hörproben soll nicht aufblitzen)
+      resumeTimer = setTimeout(function () {
+        if (voiceActive) return;
+        if (voiceHeld) {
+          voiceHeld = false;
+          if (on && pref() !== "off") play(current);
+        } else if (armed && !on) {
+          // Musik lief noch nicht: nach der Hörprobe darf sie jetzt starten
+          tryStart(false);
+        }
+      }, 1500);
     });
     document.addEventListener("visibilitychange", function () {
       if (!on || !playing) return;
