@@ -1129,20 +1129,22 @@
     renderSocial();
   }
 
-  // ---------- Klang (standardmäßig aus, nur nach Klick) ----------
+  // ---------- Klang ----------
+  // Musik soll von selbst laufen. Browser erlauben Ton aber meist erst nach
+  // einer Berührung/Taste: dann startet sie bei der ersten Interaktion
+  // (Tippen, Klick, Taste). Wer sie per Knopf ausschaltet, bleibt auch bei
+  // späteren Besuchen stumm (localStorage "site-sound" = "off").
   function setupSound() {
     var btn = document.getElementById("sound-toggle");
     if (!btn) return;
     var cfg = CFG.sound || {};
     var tracks = {};
     (CFG.worlds || []).forEach(function (w) {
-      if (w.music && w.music.file) tracks[w.series] = { file: w.music.file, title: w.music.title || "", name: pick(w.name) };
+      if (w.music && w.music.file) tracks[w.series] = { file: w.music.file };
     });
     var worldIds = Object.keys(tracks);
     if (cfg.enabled === false || !worldIds.length) return;
     btn.hidden = false;
-    var label = btn.querySelector(".sound-label");
-    var now = btn.querySelector(".sound-now");
     var maxVol = clamp(typeof cfg.volume === "number" ? cfg.volume : 0.5, 0.05, 1);
     var on = false;
     var current = worldIds[0];
@@ -1150,6 +1152,35 @@
     var players = {};
     var ac = null;
 
+    function pref() {
+      try {
+        return localStorage.getItem("site-sound");
+      } catch (err) {
+        return null;
+      }
+    }
+    function savePref(v) {
+      try {
+        if (v === "off") localStorage.setItem("site-sound", "off");
+        else localStorage.removeItem("site-sound");
+      } catch (err) {
+        /* privater Modus */
+      }
+    }
+    function ensureContext() {
+      if (ac) {
+        if (ac.state === "suspended") ac.resume();
+        return;
+      }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        ac = new AC();
+        if (ac.state === "suspended") ac.resume();
+      } catch (err) {
+        ac = null;
+      }
+    }
     function player(id) {
       if (players[id]) return players[id];
       var a = new Audio();
@@ -1196,7 +1227,7 @@
         else if (done) done();
       })(start);
     }
-    function play(id) {
+    function play(id, onFail) {
       if (playing === id) return;
       var old = playing ? players[playing] : null;
       if (old) {
@@ -1209,11 +1240,12 @@
       var pr = p.audio.play();
       if (pr && pr.catch) {
         pr.catch(function () {
-          setOn(false);
+          if (playing === id) playing = null;
+          if (onFail) onFail();
+          else render(false);
         });
       }
       fade(p, maxVol, 2200);
-      now.textContent = "♪ " + tracks[id].title + (tracks[id].name ? " · " + tracks[id].name : "");
       var s = seriesById(id);
       btn.style.setProperty("--accent", (s && s.accent) || "");
     }
@@ -1226,30 +1258,84 @@
       });
       playing = null;
     }
-    function setOn(v) {
+    function render(v) {
       on = v;
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.setAttribute("aria-label", on ? t.soundOff : t.soundOn);
       btn.title = on ? t.soundOff : t.soundOn;
-      if (label) label.textContent = btn.getAttribute("data-label") || label.textContent;
-      if (on) play(current);
+    }
+    function setOn(v, onFail) {
+      render(v);
+      if (on) play(current, onFail);
       else stopAll();
     }
-    btn.setAttribute("aria-label", t.soundOn);
-    btn.title = t.soundOn;
-    btn.addEventListener("click", function () {
-      if (!on && !ac) {
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          try {
-            ac = new AC();
-          } catch (err) {
-            ac = null;
-          }
-        }
+    function nudge() {
+      // kurzer Lichtring, damit man sieht, wo man die Musik ausschaltet
+      btn.classList.remove("is-hint");
+      void btn.offsetWidth;
+      btn.classList.add("is-hint");
+      setTimeout(function () {
+        btn.classList.remove("is-hint");
+      }, 4600);
+    }
+
+    // Automatischer Start
+    var GESTURES = ["pointerdown", "keydown", "touchend"];
+    var armed = false;
+    function disarm() {
+      if (!armed) return;
+      armed = false;
+      GESTURES.forEach(function (ev) {
+        document.removeEventListener(ev, onGesture, true);
+      });
+    }
+    function onGesture(e) {
+      if (btn.contains(e.target)) {
+        // Erster Tipp direkt auf den Knopf: der Knopf entscheidet selbst
+        disarm();
+        return;
       }
-      if (ac && ac.state === "suspended") ac.resume();
-      setOn(!on);
+      if (e.type === "keydown" && (e.key === "Escape" || e.key === "Tab")) return;
+      disarm();
+      if (on || pref() === "off") return;
+      ensureContext();
+      setOn(true);
+      nudge();
+    }
+    function arm() {
+      if (armed) return;
+      armed = true;
+      GESTURES.forEach(function (ev) {
+        document.addEventListener(ev, onGesture, true);
+      });
+    }
+    render(false);
+    if (pref() !== "off") {
+      // Erlaubt der Browser Ton sofort, läuft die Musik direkt; sonst beim ersten Tippen.
+      arm();
+      setOn(true, function () {
+        render(false);
+        // Spieler verwerfen, damit er nach dem ersten Tippen sauber mit Lautstärkeregelung neu entsteht
+        Object.keys(players).forEach(function (k) {
+          players[k].audio.pause();
+          delete players[k];
+        });
+      });
+      // Wenn's sofort geklappt hat, Hinweis zeigen und auf Gesten verzichten
+      setTimeout(function () {
+        if (on && playing && !players[playing].audio.paused) {
+          disarm();
+          nudge();
+        }
+      }, 1200);
+    }
+
+    btn.addEventListener("click", function () {
+      disarm();
+      if (!on) ensureContext();
+      var next = !on;
+      savePref(next ? "on" : "off");
+      setOn(next);
     });
     // Welt im Blick -> passender Track
     var seen = {};
