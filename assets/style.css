@@ -451,7 +451,7 @@ p {
   height: 46px;
   padding: 0;
   border: 1px solid var(--line-strong);
-  background: rgba(10, 9, 8, 0.4);
+  background: var(--chip, rgba(10, 9, 8, 0.4));
   color: var(--paper);
   font-size: 0;
   cursor: pointer;
@@ -579,7 +579,7 @@ p {
   inset: 0;
   background:
     radial-gradient(ellipse 60% 55% at 50% 52%, rgba(10, 9, 8, 0.78), rgba(10, 9, 8, 0.25) 70%, transparent),
-    linear-gradient(180deg, rgba(10, 9, 8, 0.75) 0%, transparent 22%, transparent 70%, var(--ink) 100%);
+    linear-gradient(180deg, rgba(10, 9, 8, 0.75) 0%, transparent 22%, transparent 70%, var(--edge, var(--ink)) 100%);
   pointer-events: none;
 }
 .hero-content {
@@ -1079,7 +1079,7 @@ p {
   background:
     linear-gradient(90deg, rgba(8, 10, 12, 0.88) 0%, rgba(8, 10, 12, 0.5) 45%, rgba(8, 10, 12, 0.2) 100%),
     linear-gradient(0deg, rgba(10, 9, 8, 0.95) 0%, transparent 45%),
-    linear-gradient(180deg, var(--ink) 0%, transparent 18%);
+    linear-gradient(180deg, var(--edge, var(--ink)) 0%, transparent 18%);
 }
 /* die flache Glasebene am Himmel mit wanderndem Lichtreflex */
 .glass-plane {
@@ -1156,7 +1156,7 @@ p {
   background:
     linear-gradient(270deg, rgba(12, 10, 6, 0.9) 0%, rgba(12, 10, 6, 0.5) 45%, rgba(12, 10, 6, 0.2) 100%),
     linear-gradient(0deg, rgba(10, 9, 8, 0.95) 0%, transparent 45%),
-    linear-gradient(180deg, var(--ink) 0%, transparent 18%);
+    linear-gradient(180deg, var(--edge, var(--ink)) 0%, transparent 18%);
 }
 .chapter--brass .chapter-ui {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -1869,7 +1869,7 @@ p {
   padding: 0.4rem 1rem 0.4rem 0.85rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: rgba(10, 9, 8, 0.4);
+  background: var(--chip, rgba(10, 9, 8, 0.4));
   color: var(--paper-dim);
   font-family: var(--f-caps);
   font-size: 0.62rem;
@@ -2083,7 +2083,7 @@ p {
   .chapter--brass .chapter-shade {
     background:
       linear-gradient(0deg, rgba(10, 9, 8, 0.97) 0%, rgba(10, 9, 8, 0.82) 42%, rgba(10, 9, 8, 0.25) 75%),
-      linear-gradient(180deg, var(--ink) 0%, transparent 18%);
+      linear-gradient(180deg, var(--edge, var(--ink)) 0%, transparent 18%);
   }
   .chapter-ticks {
     display: none !important;
@@ -2181,7 +2181,7 @@ p {
   .hero-shade {
     background:
       radial-gradient(ellipse 90% 42% at 50% 46%, rgba(10, 9, 8, 0.78), rgba(10, 9, 8, 0.25) 75%, transparent),
-      linear-gradient(180deg, rgba(10, 9, 8, 0.7) 0%, transparent 20%, transparent 75%, var(--ink) 100%);
+      linear-gradient(180deg, rgba(10, 9, 8, 0.7) 0%, transparent 20%, transparent 75%, var(--edge, var(--ink)) 100%);
   }
   .hero-content {
     padding-bottom: 8rem;
@@ -2667,6 +2667,312 @@ body {
   }
 }
 
+
+/* ==========================================================================
+   Tag-Modus (hell, Pergament) – data-theme="light" am <html>
+   Bildstarke Bühnen (Hero, Welten, Laufband, Schlussakt) bleiben bewusst
+   nachtdunkel wie Fenster in die Welten; alles Lesbare wird Pergament.
+   ========================================================================== */
+:root[data-theme="light"] {
+  --ink: #f3ecdf;
+  --ink-2: #ebe2d1;
+  --ink-3: #e2d7c2;
+  --line: rgba(74, 52, 24, 0.15);
+  --line-strong: rgba(74, 52, 24, 0.3);
+  --paper: #1f1810;
+  --paper-dim: #4b3e2f;
+  --muted: #6b5d49;
+  --brass: #8a6128;
+  --brass-hi: #7a521b;
+  --brass-lo: #b8915a;
+  --chip: rgba(243, 236, 223, 0.7);
+  --edge: #f3ecdf;
+  color-scheme: light;
+}
+/* Nachtbühnen: alte (dunkle) Werte lokal wiederherstellen */
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .chapter,
+:root[data-theme="light"] .marquee,
+:root[data-theme="light"] .finale,
+:root[data-theme="light"] body:not(.page-legal) .site-header:not(.is-scrolled) {
+  --ink: #0a0908;
+  --ink-2: #110f0d;
+  --ink-3: #1a1714;
+  --line: rgba(233, 214, 178, 0.14);
+  --line-strong: rgba(233, 214, 178, 0.28);
+  --paper: #efe6d4;
+  --paper-dim: #cfc4ae;
+  --muted: #9c917d;
+  --brass: #c9a063;
+  --brass-hi: #ecd29b;
+  --brass-lo: #8a6a3a;
+  --chip: rgba(10, 9, 8, 0.4);
+  color-scheme: dark;
+  color: var(--paper);
+}
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .chapter {
+  --edge: #f3ecdf;
+}
+:root[data-theme="light"] .finale,
+:root[data-theme="light"] .chapter + .chapter {
+  --edge: #0a0908;
+}
+:root[data-theme="light"] .hero-shade {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 52%, rgba(10, 9, 8, 0.78), rgba(10, 9, 8, 0.25) 70%, transparent),
+    linear-gradient(180deg, rgba(10, 9, 8, 0.75) 0%, transparent 22%, transparent 70%, rgba(10, 9, 8, 0.55) 90%, var(--edge) 100%);
+}
+@media (max-width: 760px) {
+  :root[data-theme="light"] .hero-shade {
+    background:
+      radial-gradient(ellipse 90% 42% at 50% 46%, rgba(10, 9, 8, 0.78), rgba(10, 9, 8, 0.25) 75%, transparent),
+      linear-gradient(180deg, rgba(10, 9, 8, 0.7) 0%, transparent 20%, transparent 80%, var(--edge) 100%);
+  }
+}
+:root[data-theme="light"] .lost-num {
+  background-image: linear-gradient(180deg, #c49a5c 0%, #8a6128 55%, #5d3d12 100%);
+}
+:root[data-theme="light"] .site-header.is-scrolled,
+:root[data-theme="light"] .page-legal .site-header {
+  background: rgba(243, 236, 223, 0.84);
+  border-bottom-color: var(--line);
+}
+:root[data-theme="light"] .brand::before {
+  background: radial-gradient(circle at 50% 50%, var(--brass-hi) 0 2px, transparent 3px);
+}
+@media (max-width: 860px) {
+  :root[data-theme="light"] .site-header.is-scrolled .site-nav,
+  :root[data-theme="light"] .page-legal .site-nav {
+    background: rgba(243, 236, 223, 0.97);
+  }
+}
+/* Pergament-Körnung: dunkle statt helle Fasern */
+:root[data-theme="light"] .grain {
+  filter: invert(1);
+  opacity: 0.05;
+}
+:root[data-theme="light"] ::selection {
+  background: rgba(138, 97, 40, 0.25);
+  color: #1f1810;
+}
+/* Akzentfarben der Reihen auf Pergament abdunkeln (Lesbarkeit) */
+:root[data-theme="light"] .library .caps,
+:root[data-theme="light"] .vol-number,
+:root[data-theme="light"] .vol-tab-num,
+:root[data-theme="light"] .link-arrow,
+:root[data-theme="light"] .editions a.is-current {
+  color: color-mix(in srgb, var(--accent, var(--brass)) 62%, #24180a);
+}
+:root[data-theme="light"] .section-head .caps,
+:root[data-theme="light"] .author .caps,
+:root[data-theme="light"] .manifest .caps {
+  color: var(--brass);
+}
+:root[data-theme="light"] .library {
+  background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(138, 97, 40, 0.08), transparent), var(--ink);
+}
+:root[data-theme="light"] .shelf-series::before {
+  background: radial-gradient(ellipse 50% 60% at 28% 50%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+}
+:root[data-theme="light"] .showcase-floor {
+  background: radial-gradient(ellipse at center, rgba(60, 40, 15, 0.4), transparent 70%);
+}
+:root[data-theme="light"] .showcase-glow {
+  opacity: 0.32;
+}
+:root[data-theme="light"] .book3d-front {
+  box-shadow: 0 30px 60px -20px rgba(60, 40, 15, 0.55);
+}
+:root[data-theme="light"] .vol-tab {
+  background: rgba(255, 252, 245, 0.45);
+}
+:root[data-theme="light"] .vol-tab img {
+  box-shadow: 0 6px 16px rgba(60, 40, 15, 0.3);
+}
+:root[data-theme="light"] .btn-quiet:hover,
+:root[data-theme="light"] .to-top:hover {
+  color: var(--brass-hi);
+}
+:root[data-theme="light"] .social-icons a:hover {
+  color: #f3ecdf;
+  background: var(--brass);
+  border-color: var(--brass);
+}
+:root[data-theme="light"] .author {
+  background: linear-gradient(180deg, var(--ink), var(--ink-2));
+}
+:root[data-theme="light"] .seal-core.has-photo {
+  box-shadow:
+    0 0 0 6px rgba(243, 236, 223, 0.9),
+    0 0 0 7px var(--brass-lo),
+    0 30px 80px -24px rgba(138, 97, 40, 0.45);
+}
+:root[data-theme="light"] .seal-core.has-photo::after {
+  box-shadow: inset 0 0 30px rgba(60, 40, 15, 0.35);
+}
+:root[data-theme="light"] .site-footer {
+  background: var(--ink-2);
+}
+:root[data-theme="light"] .legal .lang-hint {
+  background: rgba(138, 97, 40, 0.08);
+}
+:root[data-theme="light"] .lang-picker {
+  background: radial-gradient(ellipse at 50% 40%, rgba(138, 97, 40, 0.12), transparent 60%), var(--ink);
+}
+:root[data-theme="light"] .progress span {
+  background: linear-gradient(90deg, var(--brass-lo), var(--brass), #4d8a63);
+}
+
+/* ---------- Tag/Nacht-Schalter (Messing-Siegel in der Kopfzeile) ---------- */
+.theme-toggle {
+  order: 3;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 40px;
+  margin-left: clamp(0.8rem, 2vw, 1.6rem);
+  padding: 0.35rem 1rem 0.35rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--chip, rgba(10, 9, 8, 0.4));
+  color: var(--paper-dim);
+  font-family: var(--f-caps);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.4s, color 0.4s, background-color 0.4s;
+}
+.theme-toggle + .sound {
+  margin-left: 0.6rem;
+}
+.theme-toggle:hover {
+  border-color: var(--brass);
+  color: var(--paper);
+}
+.tt-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--brass-lo);
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 236, 190, 0.18), transparent 60%),
+    linear-gradient(160deg, #2a2016, #0f0c09);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.15), 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: var(--brass-hi);
+  overflow: hidden;
+  transition: background 0.6s, border-color 0.6s;
+}
+.tt-dial::before {
+  /* feiner Zahnkranz wie an einer Messinguhr */
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1px dashed rgba(236, 210, 155, 0.35);
+  transition: transform 1.2s var(--ease-out);
+}
+.tt-dial svg {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.tt-sun,
+.tt-moon {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition: transform 0.8s var(--ease-out), opacity 0.5s;
+}
+.tt-sun circle {
+  fill: currentColor;
+}
+.tt-rays path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.tt-moon {
+  fill: currentColor;
+}
+/* Nacht: Mond sichtbar, Sonne unter dem Horizont */
+.tt-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+:root[data-theme="light"] .tt-sun {
+  opacity: 1;
+  transform: none;
+}
+:root[data-theme="light"] .tt-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+:root[data-theme="light"] .tt-dial {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.7), transparent 60%),
+    linear-gradient(160deg, #f1dcab, #c49a5c);
+  border-color: #a77c40;
+  color: #5d3d12;
+}
+:root[data-theme="light"] .tt-dial::before {
+  transform: rotate(180deg);
+  border-color: rgba(93, 61, 18, 0.35);
+}
+.theme-toggle:hover .tt-dial::before {
+  transform: rotate(60deg);
+}
+:root[data-theme="light"] .theme-toggle:hover .tt-dial::before {
+  transform: rotate(240deg);
+}
+/* Einmaliger Hinweis beim ersten Besuch */
+.theme-toggle.is-hint .tt-dial {
+  animation: tt-hint 2.2s var(--ease-out) 2;
+}
+@keyframes tt-hint {
+  0% { box-shadow: 0 0 0 0 rgba(236, 210, 155, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(236, 210, 155, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(236, 210, 155, 0); }
+}
+/* Irisblende beim Umschalten (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.is-theming::view-transition-new(root) {
+  animation: tt-iris 0.9s var(--ease-io) both;
+}
+@keyframes tt-iris {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+@media (max-width: 760px) {
+  .theme-toggle {
+    margin-left: auto;
+    min-height: 46px;
+    padding: 0 7px;
+    gap: 0;
+  }
+  .tt-label {
+    display: none;
+  }
+  .tt-dial {
+    width: 32px;
+    height: 32px;
+  }
+  .theme-toggle + .sound {
+    margin-left: 0.5rem;
+  }
+}
+
 /* ---------- Weniger Bewegung ---------- */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2682,6 +2988,7 @@ body {
   .grain,
   .marquee-track,
   .finale-cover,
+  .theme-toggle .tt-dial,
   .seal-ring,
   .glass-plane::after,
   .beam,

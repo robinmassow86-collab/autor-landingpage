@@ -52,6 +52,10 @@
       soundOff: "Musik ausschalten",
       volumes: "Bände der Reihe",
       ring: "Science-Fiction · Steampunk · Urban Fantasy · ",
+      themeDark: "Nacht",
+      themeLight: "Tag",
+      toLight: "Helles Design einschalten",
+      toDark: "Dunkles Design einschalten",
     },
     en: {
       buy: "Buy on Amazon",
@@ -84,6 +88,10 @@
       soundOff: "Turn music off",
       volumes: "Books in the series",
       ring: "Science fiction · Steampunk · Urban fantasy · ",
+      themeDark: "Night",
+      themeLight: "Day",
+      toLight: "Switch to light design",
+      toDark: "Switch to dark design",
     },
     es: {
       buy: "Comprar en Amazon",
@@ -116,6 +124,10 @@
       soundOff: "Desactivar música",
       volumes: "Libros de la serie",
       ring: "Ciencia ficción · Steampunk · Fantasía urbana · ",
+      themeDark: "Noche",
+      themeLight: "Día",
+      toLight: "Activar diseño claro",
+      toDark: "Activar diseño oscuro",
     },
   };
   var t = T[LANG];
@@ -1270,6 +1282,89 @@
   }
 
   // ---------- Rahmen ----------
+  // ---------- Hell/Dunkel (Tag/Nacht) ----------
+  // Startwert setzt schon das Inline-Script im <head> (kein Aufblitzen).
+  // Ohne eigene Wahl folgt die Seite dem System; eine Wahl wird gespeichert.
+  function setupTheme() {
+    var btn = document.getElementById("theme-toggle");
+    var mqLight = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    function stored() {
+      try {
+        var v = localStorage.getItem("site-theme");
+        return v === "light" || v === "dark" ? v : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function current() {
+      return root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    }
+    function paint() {
+      var light = current() === "light";
+      if (meta) meta.setAttribute("content", light ? "#f3ecdf" : "#0a0908");
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", light ? "true" : "false");
+      btn.setAttribute("aria-label", light ? t.toDark : t.toLight);
+      btn.title = light ? t.toDark : t.toLight;
+      var lab = btn.querySelector(".tt-label");
+      if (lab) lab.textContent = light ? t.themeLight : t.themeDark;
+    }
+    function apply(mode, origin) {
+      if (mode === current()) return;
+      var go = function () {
+        root.setAttribute("data-theme", mode);
+        paint();
+      };
+      // Irisblende wie eine Kameralinse (View Transitions), sonst sofort
+      if (MOTION && document.startViewTransition && origin) {
+        var r = origin.getBoundingClientRect();
+        var x = r.left + r.width / 2;
+        var y = r.top + r.height / 2;
+        var rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.style.setProperty("--vt-x", x + "px");
+        root.style.setProperty("--vt-y", y + "px");
+        root.style.setProperty("--vt-r", Math.ceil(rad) + "px");
+        root.classList.add("is-theming");
+        var vt = document.startViewTransition(go);
+        vt.finished.then(function () {
+          root.classList.remove("is-theming");
+        }, function () {
+          root.classList.remove("is-theming");
+        });
+      } else {
+        go();
+      }
+    }
+    paint();
+    if (mqLight && mqLight.addEventListener) {
+      mqLight.addEventListener("change", function (e) {
+        if (!stored()) apply(e.matches ? "light" : "dark");
+      });
+    }
+    if (!btn) return;
+    btn.hidden = false;
+    btn.addEventListener("click", function () {
+      var next = current() === "light" ? "dark" : "light";
+      try {
+        localStorage.setItem("site-theme", next);
+      } catch (e) {
+        /* privater Modus */
+      }
+      btn.classList.remove("is-hint");
+      apply(next, btn);
+    });
+    // Einmaliger, dezenter Hinweis: der Schalter "atmet" zweimal auf, solange noch nie umgeschaltet wurde
+    if (MOTION && !stored()) {
+      setTimeout(function () {
+        btn.classList.add("is-hint");
+      }, 2600);
+      setTimeout(function () {
+        btn.classList.remove("is-hint");
+      }, 7000);
+    }
+  }
+
   function setupLangSwitch() {
     document.querySelectorAll("[data-lang-link]").forEach(function (a) {
       var l = a.getAttribute("data-lang-link");
@@ -1400,6 +1495,7 @@
     fillText();
     renderHero();
     setupLangSwitch();
+    setupTheme();
     setupNav();
     window.addEventListener("scroll", queueScroll, { passive: true });
     window.addEventListener("resize", queueScroll, { passive: true });
