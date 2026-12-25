@@ -186,13 +186,6 @@
     });
     return n;
   }
-  function svgEl(tag, attrs) {
-    var n = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      n.setAttribute(k, attrs[k]);
-    });
-    return n;
-  }
   function isRealUrl(u) {
     return typeof u === "string" && /^https?:\/\//.test(u) && !/DEIN_|XXXX|BEISPIEL/.test(u);
   }
@@ -298,11 +291,6 @@
     });
     return img;
   }
-  function coverThumb(file) {
-    if (!file) return "";
-    var base = String(file).replace(/\.(jpe?g|png)$/i, "");
-    return COVER_DIR + (base !== file ? base + "-400.webp" : file);
-  }
 
   // ---------- Einfache Felder: data-cfg / data-cfg-href ----------
   function fillText() {
@@ -332,6 +320,66 @@
     return node.querySelectorAll("." + cls);
   }
 
+  // ---------- Bildausschnitte der Szenen ----------
+  // x/y = Schwerpunkt (0..1), from/to = senkrechte Kamerafahrt beim Scrollen
+  var FOCUS = {
+    "glashimmel-leiter": { x: 0.5, from: 0.62, to: 0 },
+    "glashimmel-urgewalt": { x: 0.5, from: 1, to: 0 },
+    "glashimmel-turm": { x: 0.5, from: 0, to: 0.55 },
+    "kino-linse": { x: 0.5, from: 0.95, to: 0.45 },
+    "kino-stadt": { x: 0.5, from: 0.25, to: 0.7 },
+    "kino-tribunal": { x: 0.5, from: 0.1, to: 0.75 },
+  };
+  function focusOf(name) {
+    return FOCUS[name] || { x: 0.5, from: 0.3, to: 0.6 };
+  }
+  function whenLoaded(imgs, fn) {
+    var left = imgs.length;
+    var failed = false;
+    imgs.forEach(function (img) {
+      img.loading = "eager";
+      var ok = function () {
+        // decode() verhindert Ruckler beim ersten Hochladen in die Grafikkarte
+        var go = function () { if (--left === 0 && !failed) fn(); };
+        if (img.decode) img.decode().then(go, go);
+        else go();
+      };
+      if (img.complete && img.naturalWidth) ok();
+      else {
+        img.addEventListener("load", ok, { once: true });
+        img.addEventListener("error", function () { failed = true; }, { once: true });
+      }
+    });
+  }
+  function onVisible(node, fn, margin) {
+    new IntersectionObserver(function (es) {
+      fn(es[es.length - 1].isIntersecting);
+    }, { rootMargin: margin || "0px" }).observe(node);
+  }
+  // Zeichenschleife: läuft nur, solange step() true liefert; senkt bei schwacher
+  // Grafik die Auflösung und schaltet notfalls auf die normalen Bilder zurück.
+  function loop(gfx, step, giveUp) {
+    var raf = 0;
+    var last = 0;
+    var slow = 0;
+    function frame(ts) {
+      raf = 0;
+      var dt = last ? ts - last : 16;
+      last = ts;
+      if (dt > 55 && dt < 400) slow++;
+      else if (slow > 0) slow -= 0.5;
+      if (slow > 14 && !window.__glasTest) {
+        slow = 0;
+        if (!gfx.lower()) return giveUp();
+      }
+      if (step(ts / 1000, Math.min(dt, 64) / 16.7)) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+    return function () {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+  }
+
   // ---------- Hero ----------
   function renderHero() {
     var hero = document.getElementById("hero");
@@ -347,18 +395,17 @@
       }
     });
 
+    // Überschrift: "|" in config.js trennt die Hälfte je Welt
     var title = hero.querySelector(".hero-title");
-    if (title) splitWords(title, "split-w");
-    // Kicker in Einzelbegriffe teilen: bricht mobil sauber um, ohne verwaiste Trennpunkte
-    var kicker = hero.querySelector(".hero-kicker");
-    if (kicker && kicker.textContent.indexOf("·") !== -1) {
-      var parts = kicker.textContent.split("·").map(function (x) { return x.trim(); }).filter(Boolean);
-      kicker.textContent = "";
-      var row = el("span", { class: "kicker-row" });
-      parts.forEach(function (x) {
-        row.appendChild(el("span", { class: "kw", text: x }));
+    var line = pick(get("hero.tagline"));
+    if (title && line) {
+      var halves = line.split("|");
+      title.textContent = "";
+      halves.forEach(function (h, i) {
+        if (i) title.appendChild(document.createTextNode(" "));
+        title.appendChild(el("span", { class: "hero-half hero-half--" + (i ? "b" : "a"), text: h.trim() }));
       });
-      kicker.appendChild(row);
+      title.classList.toggle("is-single", halves.length < 2);
     }
 
     var doors = document.getElementById("hero-doors");
@@ -366,8 +413,7 @@
       (CFG.worlds || []).slice(0, 2).forEach(function (w, i) {
         var s = seriesById(w.series) || {};
         doors.appendChild(
-          el("a", { class: "door", href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
-            el("span", { class: "door-num", text: (ROMAN[i] || i + 1) + " · " + t.world }),
+          el("a", { class: "door door--" + (i ? "b" : "a"), href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
             el("span", { class: "door-name", text: pick(w.name) }),
             el("span", { class: "door-genre", text: pick(w.genre) }),
           ])
@@ -380,52 +426,96 @@
     var hero = document.getElementById("hero");
     if (!hero) return;
     var content = hero.querySelector(".hero-content");
-    var target = 50;
-    var cur = 50;
-    var raf = 0;
-    function tick() {
-      cur += (target - cur) * 0.07;
-      hero.style.setProperty("--split", cur.toFixed(2));
-      hero.style.setProperty("--ka", ((cur - 36) / 28).toFixed(3));
-      if (Math.abs(target - cur) > 0.05) raf = requestAnimationFrame(tick);
-      else raf = 0;
+    var canvas = hero.querySelector(".hero-glass");
+    var imgs = Array.prototype.slice.call(hero.querySelectorAll(".hero-side img"));
+    function fallback() {
+      hero.classList.remove("has-glass");
+      root.classList.add("no-glass");
     }
-    if (MOTION && mqFine.matches) {
-      hero.addEventListener("pointermove", function (e) {
-        var r = hero.getBoundingClientRect();
-        target = clamp(50 + ((e.clientX - r.left) / r.width - 0.5) * 28, 36, 64);
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-      hero.addEventListener("pointerleave", function () {
-        target = 50;
-        if (!raf) raf = requestAnimationFrame(tick);
-      });
-    }
-    if (MOTION) {
+    if (MOTION && content) {
       onScroll(function (y, vh) {
         if (y > vh * 1.2) return;
-        hero.style.setProperty("--hero-shift", (y * 0.35).toFixed(1) + "px");
-        hero.style.setProperty("--hero-zoom", (1.06 + (y / vh) * 0.08).toFixed(4));
-        if (content) {
-          content.style.setProperty("--content-shift", (y * -0.18).toFixed(1) + "px");
-          content.style.setProperty("--content-op", clamp(1 - y / (vh * 0.75), 0, 1).toFixed(3));
-        }
+        content.style.setProperty("--content-shift", (y * -0.12).toFixed(1) + "px");
+        content.style.setProperty("--content-op", clamp(1.15 - y / (vh * 0.7), 0, 1).toFixed(3));
       });
     }
-    var canvas = hero.querySelector(".hero-dust");
-    if (canvas && MOTION) {
-      setTimeout(function () {
-      particles(canvas, hero, function (x, w) {
-        var split = cur;
-        var small = window.innerWidth <= 760;
-        return small ? null : x / w * 100 < split ? "a" : "b";
-      }, {
-        count: 46,
-        palette: { a: [255, 190, 120], b: [150, 255, 190], mix: [235, 220, 190] },
-        drift: -0.12,
+    var gfx = MOTION && canvas && window.GLAS ? window.GLAS.stage(canvas, { mode: "seam", onLost: fallback }) : null;
+    if (!gfx || imgs.length < 2) return fallback();
+
+    var REST = 0.5;
+    var open = 0; // 0 = heiler Himmel, 1 = zerbrochen
+    var start = 0;
+    var target = { seam: 0, x: 0, y: 0 };
+    var cur = { seam: 0, x: 0, y: 0 };
+    var scroll = 0;
+    var visible = true;
+    var ready = false;
+    var fa = focusOf(imgs[0].getAttribute("data-scene"));
+    var fb = focusOf(imgs[1].getAttribute("data-scene"));
+    function mapA(asp) {
+      var up = asp < 0.85;
+      var full = window.GLAS.cover(imgs[0], asp, [0, 0, 1, 1], { x: fa.x, y: 0, zoom: 1 });
+      var half = up
+        ? window.GLAS.cover(imgs[0], asp, [0, 0, 1, 0.56], { x: fa.x, y: 0, zoom: 1.04 })
+        : window.GLAS.cover(imgs[0], asp, [-0.06, 0, 0.66, 1], { x: fa.x, y: 0.1, zoom: 1.04 });
+      var e = open * open * (3 - 2 * open);
+      return full.map(function (v, i) {
+        return v + (half[i] - v) * e + (i > 1 ? (i === 2 ? cur.x : cur.y + scroll * 0.6) * 0.012 : 0);
       });
-      }, 1200);
     }
+    function mapB(asp) {
+      var up = asp < 0.85;
+      var m = up
+        ? window.GLAS.cover(imgs[1], asp, [0, 0.42, 1, 0.52], { x: 0.68, y: 0.35, zoom: 1.04 })
+        : window.GLAS.cover(imgs[1], asp, [0.36, 0, 0.64, 1], { x: 0.72, y: fb.from, zoom: 1.04 });
+      m[2] -= cur.x * 0.008;
+      m[3] -= cur.y * 0.008;
+      return m;
+    }
+    var kick = loop(gfx, function (ts, f) {
+      if (!visible || !ready) return false;
+      if (!start) start = ts;
+      open = clamp((ts - start - 0.45) / 2.1, 0, 1);
+      var ease = 1 - Math.pow(1 - open, 3);
+      var k = 1 - Math.pow(0.93, f);
+      cur.seam += (target.seam - cur.seam) * k;
+      cur.x += (target.x - cur.x) * k;
+      cur.y += (target.y - cur.y) * k;
+      gfx.draw({
+        a: imgs[0], b: imgs[1], mapA: mapA(gfx.aspect), mapB: mapB(gfx.aspect),
+        seam: 1.45 + ((gfx.aspect < 0.85 ? 0.47 : REST) - 1.45) * ease + cur.seam * ease - scroll * 0.55,
+        t: ts, light: [cur.x * 0.9 + 0.15, cur.y * 0.7 - 0.4],
+      });
+      return true;
+    }, fallback);
+
+    whenLoaded(imgs, function () {
+      if (!gfx.resize()) return fallback();
+      ready = true;
+      hero.classList.add("has-glass");
+      kick();
+    });
+    if (mqFine.matches) {
+      hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        target.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        target.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        target.seam = target.x * -0.1;
+      });
+      hero.addEventListener("pointerleave", function () {
+        target.x = target.y = target.seam = 0;
+      });
+    }
+    onScroll(function (y, vh) {
+      scroll = clamp(y / vh, 0, 1);
+    });
+    onVisible(hero, function (v) {
+      visible = v;
+      if (v) kick();
+    });
+    window.addEventListener("resize", function () {
+      if (ready) gfx.resize();
+    });
   }
 
   // Leichte Partikel (Staub, Asche, Sporen). Läuft nur, solange sichtbar.
@@ -560,37 +650,11 @@
   }
 
   // ---------- Welten-Kapitel ----------
-  var CRACKS =
-    "M50 0 L48.6 9 L44 16 L37 21 L30 30 L26 39|M48.6 9 L53 15 L60 19 L66 27 L74 32 L83 41|M44 16 L35 13 L24 15 L14 11 L4 13|M53 15 L63 10 L75 11 L88 6 L100 8|M37 21 L33 27 L22 29 L10 35|M60 19 L68 17 L79 22 L92 21|M30 30 L36 36 L35 47|M66 27 L64 36 L70 45 L69 56|M26 39 L18 46 L13 58";
-  var CRACKS_THIN = "M44 16 L47 24 L44 31|M53 15 L55 23 L61 29|M24 15 L21 24 L12 25|M75 11 L77 19 L86 26|M35 13 L39 6 L36 0|M63 10 L66 3 L64 0";
-  var GEAR =
-    "M50 4l5.5 0 1.8 9.2a37 37 0 0 1 8.6 3.6l7.8-5.2 3.9 3.9-5.2 7.8a37 37 0 0 1 3.6 8.6l9.2 1.8v5.5l-9.2 1.8a37 37 0 0 1-3.6 8.6l5.2 7.8-3.9 3.9-7.8-5.2a37 37 0 0 1-8.6 3.6L55.5 70h-5.5l-1.8-9.2a37 37 0 0 1-8.6-3.6l-7.8 5.2-3.9-3.9 5.2-7.8a37 37 0 0 1-3.6-8.6L20.3 40.3v-5.5l9.2-1.8a37 37 0 0 1 3.6-8.6l-5.2-7.8 3.9-3.9 7.8 5.2a37 37 0 0 1 8.6-3.6z";
-
-  function fxFor(theme) {
-    var fx = el("div", { class: "chapter-fx", "aria-hidden": "true" });
-    if (theme === "glass") {
-      fx.appendChild(el("div", { class: "glass-plane" }));
-      var svg = svgEl("svg", { class: "cracks", viewBox: "0 0 100 60", preserveAspectRatio: "none" });
-      CRACKS.split("|").forEach(function (d) {
-        svg.appendChild(svgEl("path", { d: d, pathLength: "1" }));
-      });
-      CRACKS_THIN.split("|").forEach(function (d) {
-        svg.appendChild(svgEl("path", { d: d, pathLength: "1", class: "thin" }));
-      });
-      fx.appendChild(svg);
-    } else if (theme === "brass") {
-      fx.appendChild(el("div", { class: "beam" }));
-      fx.appendChild(el("div", { class: "film-edge film-edge--l" }));
-      fx.appendChild(el("div", { class: "film-edge film-edge--r" }));
-      ["gear", "gear gear--small"].forEach(function (cls) {
-        var g = svgEl("svg", { class: cls, viewBox: "15 -1 76 76" });
-        g.appendChild(svgEl("path", { d: GEAR, fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
-        g.appendChild(svgEl("circle", { cx: "52.75", cy: "37", r: "12", fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
-        g.appendChild(svgEl("circle", { cx: "52.75", cy: "37", r: "4", fill: "none", stroke: "currentColor", "stroke-width": "0.8" }));
-        fx.appendChild(g);
-      });
-    }
-    return fx;
+  // Namenszug im Stil der Reihe; --n (Zeichenzahl) hält lange Namen im Rahmen
+  function logoType(tag, cls, text, theme, extra) {
+    var attrs = { class: "logo logo--" + theme + " " + cls, text: text, style: "--n:" + Math.max(6, String(text).length) };
+    Object.keys(extra || {}).forEach(function (k) { attrs[k] = extra[k]; });
+    return el(tag, attrs);
   }
 
   function renderWorlds() {
@@ -605,21 +669,22 @@
       var sceneBox = el("div", { class: "chapter-scenes", "aria-hidden": "true" });
       if (scenes.length) {
         scenes.forEach(function (name, k) {
-          sceneBox.appendChild(sceneImg(name, "scene" + (k === 0 ? " is-active" : ""), "100vw"));
+          var img = sceneImg(name, "scene" + (k === 0 ? " is-active" : ""), "100vw");
+          img.setAttribute("data-scene", name);
+          img.style.objectPosition = "50% " + Math.round(((focusOf(name).from + focusOf(name).to) / 2) * 100) + "%";
+          sceneBox.appendChild(img);
         });
       } else if (w.image) {
-        var img = el("img", { class: "scene is-active", src: COVER_DIR + pick(w.image), alt: "", loading: "lazy", decoding: "async" });
-        sceneBox.appendChild(img);
+        sceneBox.appendChild(el("img", { class: "scene is-active", src: COVER_DIR + pick(w.image), alt: "", loading: "lazy", decoding: "async" }));
       }
       var steps = [
         el("div", { class: "step is-active", "data-step": "0" }, [el("p", { class: "step-lead", text: pick(w.lead) })]),
         pick(w.text) ? el("div", { class: "step", "data-step": "1" }, [el("p", { class: "step-body", text: pick(w.text) })]) : null,
         el("div", { class: "step", "data-step": "2" }, [
           motifs.length ? el("ul", { class: "motifs" }, motifs.map(function (m) { return el("li", { text: m }); })) : null,
-          el("a", { class: "btn btn-ghost", href: "#series-" + w.series }, [t.toSeries + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "→" })]),
+          el("a", { class: "btn btn-primary", href: "#series-" + w.series }, [t.toSeries + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "→" })]),
         ]),
       ].filter(Boolean);
-      var ticks = el("div", { class: "chapter-ticks", "aria-hidden": "true" }, steps.map(function (_, k) { return el("i", { class: k === 0 ? "on" : "" }); }));
       var art = el("article", {
         class: "chapter chapter--" + theme,
         id: "world-" + w.series,
@@ -629,87 +694,120 @@
       }, [
         el("div", { class: "chapter-stage" }, [
           sceneBox,
-          fxFor(theme),
+          el("canvas", { class: "chapter-glass", "aria-hidden": "true" }),
           el("canvas", { class: "chapter-canvas", "aria-hidden": "true" }),
           el("div", { class: "chapter-shade", "aria-hidden": "true" }),
           el("div", { class: "wrap chapter-ui" }, [
             el("header", { class: "chapter-head" }, [
-              el("p", { class: "chapter-index caps" }, [el("b", { text: ROMAN[i] || String(i + 1) }), " " + t.world]),
-              el("h2", { class: "chapter-name", id: "world-title-" + w.series, text: pick(w.name) }),
+              logoType("h2", "chapter-name", pick(w.name), theme, { id: "world-title-" + w.series }),
               el("p", { class: "chapter-genre", text: pick(w.genre) }),
             ]),
             el("div", { class: "chapter-steps" }, steps),
           ]),
-          ticks,
+          el("div", { class: "chapter-climb", "aria-hidden": "true" }, [el("i")]),
         ]),
       ]);
       list.appendChild(art);
-      chapters.push({ node: art, steps: steps, scenes: sceneBox.querySelectorAll(".scene"), ticks: ticks.children, theme: theme, step: 0 });
+      chapters.push({ node: art, steps: steps, scenes: Array.prototype.slice.call(sceneBox.querySelectorAll(".scene")), theme: theme, step: 0 });
     });
     return chapters;
   }
 
+  // Szenenwechsel: Bild k -> k+1 im Scrollbereich CUTS[k]
+  var CUTS = [[0.2, 0.46], [0.56, 0.82]];
+
   function setupChapters(chapters) {
     if (!chapters || !chapters.length) return;
-    var scrolly = MOTION;
-    if (scrolly) root.classList.add("is-scrolly");
+    if (!MOTION) return;
+    root.classList.add("is-scrolly");
     chapters.forEach(function (c) {
       var stage = c.node.querySelector(".chapter-stage");
       var canvas = c.node.querySelector(".chapter-canvas");
-      if (MOTION && canvas) {
+      if (canvas) {
         particles(canvas, stage, null, c.theme === "glass"
-          ? { count: 70, palette: { mix: [210, 205, 200] }, drift: 0.22 }
-          : { count: 55, palette: { mix: [150, 240, 170] }, drift: -0.16 });
+          ? { count: 40, palette: { mix: [215, 210, 205] }, drift: 0.22 }
+          : { count: 40, palette: { mix: [255, 214, 140] }, drift: -0.16 });
       }
-      if (!scrolly) {
-        // Ohne Bewegung: alle Texte sichtbar, Risse sichtbar
-        c.node.style.setProperty("--crack", "0.4");
-        return;
+      var target = 0;
+      var cur = 0;
+      var near = false;
+      var gfx = null;
+      var ready = false;
+      var kick = null;
+      function noGlass() {
+        ready = false;
+        c.node.classList.remove("has-glass");
       }
+      function mapOf(k, p) {
+        var img = c.scenes[k];
+        var f = focusOf(img.getAttribute("data-scene"));
+        // Kamerafahrt läuft über die Zeit, in der die Szene zu sehen ist
+        var a = k === 0 ? 0 : CUTS[k - 1][0];
+        var b = CUTS[k] ? CUTS[k][1] : 1;
+        var q = clamp((p - a) / (b - a), 0, 1);
+        q = q * q * (3 - 2 * q);
+        var up = gfx.aspect < 0.85;
+        return window.GLAS.cover(img, gfx.aspect, up ? [0, 0, 1, 0.68] : [0, 0, 1, 1], {
+          x: f.x, y: up ? 0.35 : f.from + (f.to - f.from) * q, zoom: 1.12 - 0.1 * q,
+        });
+      }
+      function begin() {
+        if (gfx || !window.GLAS || c.scenes.length < 2) return;
+        gfx = window.GLAS.stage(c.node.querySelector(".chapter-glass"), { mode: c.theme === "glass" ? "glass" : "lens", onLost: noGlass });
+        if (!gfx) return;
+        kick = loop(gfx, function (ts, f) {
+          if (!ready || !near) return false;
+          cur += (target - cur) * (1 - Math.pow(0.86, f));
+          if (Math.abs(target - cur) < 0.0002) cur = target;
+          var k = 0;
+          while (k < c.scenes.length - 1 && CUTS[k] && cur >= CUTS[k][1]) k++;
+          var cut = CUTS[k];
+          var has = k < c.scenes.length - 1 && cut;
+          gfx.draw({
+            a: c.scenes[k], mapA: mapOf(k, cur),
+            b: has ? c.scenes[k + 1] : null, mapB: has ? mapOf(k + 1, cur) : null,
+            p: has ? clamp((cur - cut[0]) / (cut[1] - cut[0]), 0, 1) : 0,
+            t: ts, light: [0.25, -0.7],
+            impact: c.theme === "glass" ? [0.5, 0.24] : gfx.aspect < 0.85 ? [0.55, 0.28] : [0.55, 0.42],
+          });
+          return cur !== target;
+        }, noGlass);
+        whenLoaded(c.scenes, function () {
+          if (!gfx.resize()) return;
+          ready = true;
+          c.node.classList.add("has-glass");
+          kick();
+        });
+        window.addEventListener("resize", function () {
+          if (ready && gfx.resize()) kick();
+        });
+      }
+      onVisible(stage, function (v) {
+        near = v;
+        if (v) begin();
+        if (v && kick) kick();
+      }, "60% 0px");
       onScroll(function (y, vh) {
         var r = c.node.getBoundingClientRect();
         if (r.bottom < -vh || r.top > vh * 2) return;
-        var total = r.height - vh;
-        var p = clamp(-r.top / total, 0, 1);
+        var p = clamp(-r.top / (r.height - vh), 0, 1);
+        target = p;
+        if (kick) kick();
         c.node.style.setProperty("--p", p.toFixed(4));
-        if (c.theme === "glass") c.node.style.setProperty("--crack", clamp((p - 0.62) / 0.3, 0, 1).toFixed(3));
         var n = c.steps.length;
-        var step = Math.min(n - 1, Math.floor(p * n * 0.999));
+        var step = 0;
+        while (step < n - 1 && CUTS[step] && p > (CUTS[step][0] + CUTS[step][1]) / 2) step++;
         if (step !== c.step) {
           c.step = step;
           c.steps.forEach(function (s, k) {
             s.classList.toggle("is-active", k === step);
           });
-          for (var k = 0; k < c.ticks.length; k++) c.ticks[k].classList.toggle("on", k <= step);
-          var si = Math.min(c.scenes.length - 1, Math.round((step / Math.max(1, n - 1)) * (c.scenes.length - 1)));
-          for (var j = 0; j < c.scenes.length; j++) c.scenes[j].classList.toggle("is-active", j === si);
+          c.scenes.forEach(function (s, k) {
+            s.classList.toggle("is-active", k === Math.min(step, c.scenes.length - 1));
+          });
         }
       });
     });
-  }
-
-  // ---------- Laufband ----------
-  function renderMarquee() {
-    var m = document.getElementById("marquee");
-    if (!m) return;
-    var words = [];
-    (CFG.worlds || []).forEach(function (w) {
-      words.push(pick(w.name));
-      (pick(w.motifs) || []).forEach(function (x) {
-        words.push(x);
-      });
-    });
-    if (!words.length) {
-      m.hidden = true;
-      return;
-    }
-    var track = el("div", { class: "marquee-track" });
-    for (var r = 0; r < 4; r++) {
-      words.forEach(function (w) {
-        track.appendChild(el("span", { text: w }));
-      });
-    }
-    m.appendChild(track);
   }
 
   // ---------- Bibliothek ----------
@@ -736,7 +834,7 @@
 
   function book3d(b, s, seriesName, k) {
     var title = pick(b.title);
-    return el("div", { class: "book3d" + (k === 0 ? " is-active" : " is-right"), "data-k": String(k), "aria-hidden": k === 0 ? null : "true" }, [
+    return el("div", { class: "book3d", "data-k": String(k), "aria-hidden": k === 0 ? null : "true" }, [
       el("div", { class: "book3d-inner" }, [
         el("div", { class: "book3d-front" }, [coverImage(pick(b.cover), title, seriesName, b.number, s.accent)]),
         el("div", { class: "book3d-spine" }),
@@ -752,8 +850,19 @@
     (CFG.series || []).forEach(function (s, si) {
       var seriesName = pick(s.name);
       var books = s.books || [];
-      var visual = el("div", { class: "showcase-visual" }, [el("div", { class: "showcase-glow", "aria-hidden": "true" }), el("div", { class: "showcase-floor", "aria-hidden": "true" })]);
-      var info = el("div", { class: "showcase-info" });
+      var visual = el("div", { class: "showcase-visual" }, [el("div", { class: "showcase-floor", "aria-hidden": "true" })]);
+      var info = el("div", { class: "vols" });
+      var world = (CFG.worlds || []).filter(function (w) { return w.series === s.id; })[0] || {};
+      var theme = world.theme || (si % 2 ? "brass" : "glass");
+      // Hintergrund: die Szene des gewählten Bands
+      var backdrop = el("div", { class: "shelf-backdrop", "aria-hidden": "true" });
+      var backs = books.map(function (b, k) {
+        var name = (world.scenes || [])[k];
+        if (!name) return null;
+        var im = sceneImg(name, "shelf-scene", "(max-width: 980px) 400px, 800px");
+        backdrop.appendChild(im);
+        return im;
+      });
       var tabs = el("div", { class: "vol-tabs", role: "tablist", "aria-label": t.volumes + ": " + seriesName });
       var books3d = [];
       var panels = [];
@@ -789,19 +898,24 @@
         info.appendChild(panel);
         panels.push(panel);
         var btn = el("button", { class: "vol-tab", type: "button", role: "tab", id: tid, "aria-controls": pid, "aria-selected": k === 0 ? "true" : "false", tabindex: k === 0 ? "0" : "-1" }, [
-          coverImage(pick(b.cover), "", seriesName, b.number, s.accent, "", true, "64px"),
-          el("span", {}, [el("span", { class: "vol-tab-num", text: t.volume + " " + (b.number || k + 1) }), el("span", { class: "vol-tab-title", text: title })]),
+          el("span", { class: "vol-tab-num", text: t.volume + " " + (b.number || k + 1) }),
+          el("span", { class: "vol-tab-title", text: title }),
         ]);
         tabs.appendChild(btn);
         tabBtns.push(btn);
       });
 
-      var glow = visual.querySelector(".showcase-glow");
+      var chosen = 0;
       function select(k, focus) {
+        chosen = k;
+        var n = books3d.length;
         books3d.forEach(function (bk, j) {
-          bk.classList.toggle("is-active", j === k);
-          bk.classList.toggle("is-left", j < k);
-          bk.classList.toggle("is-right", j > k);
+          // Karussell: gewählter Band vorn, die anderen links und rechts dahinter
+          var d = (j - k + n) % n;
+          bk.classList.toggle("is-active", d === 0);
+          bk.classList.toggle("is-right", d === 1);
+          bk.classList.toggle("is-left", d > 1 && d === n - 1);
+          bk.classList.toggle("is-far", d > 1 && d < n - 1);
           if (j === k) bk.removeAttribute("aria-hidden");
           else bk.setAttribute("aria-hidden", "true");
         });
@@ -813,8 +927,9 @@
           b.tabIndex = j === k ? 0 : -1;
         });
         if (focus) tabBtns[k].focus();
-        var c = pick((books[k] || {}).cover);
-        if (glow && c) glow.style.backgroundImage = 'url("' + coverThumb(c) + '")';
+        backs.forEach(function (im, j) {
+          if (im) im.classList.toggle("is-active", j === k);
+        });
       }
       tabBtns.forEach(function (b, k) {
         b.addEventListener("click", function () {
@@ -853,27 +968,45 @@
           });
         });
       }
-      // Klick aufs Buch: Kauflink des aktiven Bands
+      // Klick: vorderes Buch öffnet den Kauflink, die hinteren kommen nach vorn
+      var swiped = false;
       visual.addEventListener("click", function (e) {
-        if (!e.target.closest(".book3d.is-active")) return;
-        var k = books3d.indexOf(e.target.closest(".book3d"));
+        var hit = e.target.closest(".book3d");
+        if (!hit || swiped) return;
+        var k = books3d.indexOf(hit);
+        if (k !== chosen) return select(k);
         var link = panels[k] && panels[k].querySelector("a.btn");
         if (link) link.click();
       });
+      // Wischen am Handy
+      var sx = null;
+      visual.addEventListener("touchstart", function (e) {
+        sx = e.touches[0].clientX;
+        swiped = false;
+      }, { passive: true });
+      visual.addEventListener("touchend", function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx;
+        sx = null;
+        if (Math.abs(dx) < 40) return;
+        swiped = true;
+        select((chosen + (dx < 0 ? 1 : -1) + books3d.length) % books3d.length);
+      }, { passive: true });
 
       var seriesLink = pickExact(s.amazon);
-      var section = el("section", { class: "shelf-series", id: "series-" + s.id, "data-world": s.id, style: "--accent:" + (s.accent || "#c8a063") }, [
-        el("div", { class: "wrap" }, [
-          el("header", { class: "series-head", "data-reveal": "" }, [
-            el("div", {}, [
-              el("span", { class: "caps", text: t.series + " " + (ROMAN[si] || si + 1) }),
-              el("h3", { class: "series-name", text: seriesName }),
+      var section = el("section", { class: "shelf-series shelf-series--" + theme, id: "series-" + s.id, "data-world": s.id, style: "--accent:" + (s.accent || "#c8a063") }, [
+        backdrop,
+        el("div", { class: "wrap shelf-grid" }, [
+          visual,
+          el("div", { class: "shelf-info", "data-reveal": "" }, [
+            el("header", { class: "series-head" }, [
+              logoType("h3", "series-name", seriesName, theme),
               el("p", { class: "series-genre", text: pick(s.genre) }),
             ]),
+            info,
+            tabs,
             isRealUrl(seriesLink) ? el("a", { class: "link-arrow", href: seriesLink, target: "_blank", rel: "noopener nofollow", text: t.seriesBuy }) : null,
           ]),
-          el("div", { class: "showcase", "data-reveal": "" }, [visual, info]),
-          tabs,
         ]),
       ]);
       rootEl.appendChild(section);
@@ -1302,7 +1435,7 @@
           img.setAttribute("srcset", [400, 800, 1200].map(function (w) {
             return "../assets/img/" + m[1] + "-" + w + ".webp " + w + "w";
           }).join(", "));
-          img.setAttribute("sizes", "(max-width: 760px) 66vw, 260px");
+          img.setAttribute("sizes", "(max-width: 760px) 80vw, 420px");
         }
         photoEl.appendChild(img);
         photoEl.classList.add("has-photo");
@@ -1846,7 +1979,36 @@
       }
     });
   }
+  // Bücher für Suchmaschinen (schema.org), aus config.js erzeugt
+  function bookData() {
+    var items = [];
+    (CFG.series || []).forEach(function (s) {
+      (s.books || []).forEach(function (b, k) {
+        var url = pickExact(b.amazon);
+        if (!isRealUrl(url)) return;
+        var file = pick(b.cover);
+        items.push({
+          "@type": "Book",
+          name: pick(b.title),
+          description: pick(b.hook) || undefined,
+          inLanguage: LANG,
+          bookFormat: "https://schema.org/EBook",
+          image: file ? (CFG.siteUrl || "") + "/assets/covers/" + file : undefined,
+          author: { "@type": "Person", name: get("author.name") },
+          isPartOf: { "@type": "BookSeries", name: pick(s.name) },
+          position: k + 1,
+          url: url,
+        });
+      });
+    });
+    if (!items.length) return;
+    var node = document.createElement("script");
+    node.type = "application/ld+json";
+    node.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": items });
+    document.head.appendChild(node);
+  }
   function misc() {
+    bookData();
     if (CFG.showExampleNotice) {
       document.body.insertBefore(el("div", { class: "example-notice", role: "note", text: t.notice }), document.body.firstChild);
     }
@@ -1883,7 +2045,6 @@
     setTimeout(function () {
       renderManifest();
       var chapters = renderWorlds();
-      renderMarquee();
       renderBooks();
       renderListen();
       renderNewsletter();
