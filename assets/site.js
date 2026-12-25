@@ -775,7 +775,7 @@
             b: has ? c.scenes[k + 1] : null, mapB: has ? mapOf(k + 1, cur) : null,
             p: has ? clamp((cur - cut[0]) / (cut[1] - cut[0]), 0, 1) : 0,
             t: ts, light: [0.25, -0.7],
-            impact: c.theme === "glass" ? [0.5, 0.24] : gfx.aspect < 0.85 ? [0.55, 0.28] : [0.55, 0.42],
+            impact: gfx.aspect < 0.85 ? [0.55, 0.28] : [0.55, 0.42],
           });
           return cur !== target;
         }, noGlass);
