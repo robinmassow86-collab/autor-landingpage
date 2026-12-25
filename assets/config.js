@@ -51,13 +51,13 @@ window.SITE_CONFIG = {
       en: "Science fiction · Steampunk · Urban fantasy",
       es: "Ciencia ficción · Steampunk · Fantasía urbana",
     },
-    // große Überschrift (Tagline)
+    // große Überschrift. Das Zeichen | teilt sie: links Welt 1, rechts Welt 2.
     tagline: {
-      de: "Geschichten von Himmeln, die zerbrechen – und Städten mit einer zweiten Seite.",
-      en: "Stories of skies that shatter – and cities with a second side.",
-      es: "Historias de cielos que se quiebran y de ciudades con una segunda cara.",
+      de: "Geschichten von Himmeln, die zerbrechen –| und Städten mit einer zweiten Seite.",
+      en: "Stories of skies that shatter –| and cities with a second side.",
+      es: "Historias de cielos que se quiebran| y de ciudades con una segunda cara.",
     },
-    // kurzer Einleitungstext
+    // kurzer Einleitungstext (derzeit nicht angezeigt, der Leitgedanke darunter sagt es)
     intro: {
       de: "Zwei Welten, zwei Reihen: Unter dem Glashimmel, einer endlosen, flachen Ebene aus Glas, liegt eine zerfallende Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.",
       en: "Two worlds, two series: beneath the Glass Sky, an endless, flat plane of glass, lies a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
@@ -69,7 +69,7 @@ window.SITE_CONFIG = {
     // Name einer Szene aus assets/scenes/ ohne Endung, also ohne "-800.webp".
     // Verfügbar: glashimmel-leiter, glashimmel-urgewalt, glashimmel-turm,
     //            kino-linse, kino-stadt, kino-tribunal
-    scenes: { left: "glashimmel-leiter", right: "kino-stadt" },
+    scenes: { left: "glashimmel-turm", right: "kino-stadt" },
   },
 
   // ------------------------------------------------------------ MANIFEST --
