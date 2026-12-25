@@ -207,11 +207,16 @@
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
   }
+  // Große Fassung (2560 px) nur für PC-Monitore; Handys laden weiter die kleinen
+  var WIDE = window.matchMedia("(min-width: 1000px)").matches;
+  function sceneSet(name) {
+    return SCENE_DIR + name + "-800.webp 800w, " + SCENE_DIR + name + "-1440.webp 1440w" + (WIDE ? ", " + SCENE_DIR + name + "-2560.webp 2560w" : "");
+  }
   function sceneImg(name, cls, sizes, eager) {
     var img = el("img", {
       class: cls,
       src: SCENE_DIR + name + "-800.webp",
-      srcset: SCENE_DIR + name + "-800.webp 800w, " + SCENE_DIR + name + "-1440.webp 1440w",
+      srcset: sceneSet(name),
       sizes: sizes || "100vw",
       alt: "",
       loading: eager ? "eager" : "lazy",
@@ -389,8 +394,10 @@
       var name = side === "a" ? scenes.left : scenes.right;
       var img = hero.querySelector(".hero-side--" + side + " img");
       if (name && img && img.getAttribute("data-scene") !== name) {
+        var wide = img.parentNode.querySelector("source");
+        if (wide) wide.remove();
         img.src = SCENE_DIR + name + "-800.webp";
-        img.srcset = SCENE_DIR + name + "-800.webp 800w, " + SCENE_DIR + name + "-1440.webp 1440w";
+        img.srcset = sceneSet(name);
         img.setAttribute("data-scene", name);
       }
     });

@@ -333,8 +333,9 @@
       var w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return false;
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      var cap = Math.sqrt(2600000 / (w * h));
-      var s = Math.min(dpr, Math.max(1, cap)) * quality;
+      // Handy: sparsam. PC: bis 4K scharf, bei Rucklern senkt lower() die Auflösung
+      var cap = Math.sqrt((w < 900 ? 2600000 : 8300000) / (w * h));
+      var s = Math.min(dpr, w < 900 ? Math.max(1, cap) : cap) * quality;
       var W = Math.round(w * s), H = Math.round(h * s);
       if (canvas.width !== W || canvas.height !== H) {
         canvas.width = W;

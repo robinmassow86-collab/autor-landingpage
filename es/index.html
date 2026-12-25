@@ -27,9 +27,10 @@
   <link rel="manifest" href="../assets/site.webmanifest">
   <link rel="preload" href="../assets/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/crimsonpro-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="../assets/scenes/glashimmel-turm-800.webp" imagesrcset="../assets/scenes/glashimmel-turm-800.webp 800w, ../assets/scenes/glashimmel-turm-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, 66vw" fetchpriority="high">
-  <link rel="stylesheet" href="../assets/style.css?v=20261225-1">
-  <link rel="stylesheet" href="../assets/buehne.css?v=20261225-1">
+  <link rel="preload" as="image" media="(max-width: 999.98px)" href="../assets/scenes/glashimmel-turm-800.webp" imagesrcset="../assets/scenes/glashimmel-turm-800.webp 800w, ../assets/scenes/glashimmel-turm-1440.webp 1440w" imagesizes="(max-width: 760px) 100vw, 66vw" fetchpriority="high">
+  <link rel="preload" as="image" media="(min-width: 1000px)" href="../assets/scenes/glashimmel-turm-1440.webp" imagesrcset="../assets/scenes/glashimmel-turm-1440.webp 1440w, ../assets/scenes/glashimmel-turm-2560.webp 2560w" imagesizes="80vw" fetchpriority="high">
+  <link rel="stylesheet" href="../assets/style.css?v=20261225-2">
+  <link rel="stylesheet" href="../assets/buehne.css?v=20261225-2">
   <script>
     (function (d) {
       var h = d.documentElement;
@@ -43,8 +44,8 @@
       });
     })(document);
   </script>
-  <script src="../assets/glas.js?v=20261225-1" defer></script>
-  <script src="../assets/site.js?v=20261225-1" defer></script>
+  <script src="../assets/glas.js?v=20261225-2" defer></script>
+  <script src="../assets/site.js?v=20261225-2" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "M. Robin", "alternateName": "Robin Massow", "url": "https://robinmassow.com/es/", "jobTitle": "Autor", "sameAs": ["https://www.instagram.com/robin_massow_autor/", "https://bsky.app/profile/robinmassow.bsky.social", "https://mastodon.social/@robinmassow", "https://www.tiktok.com/@robin.massow", "https://www.youtube.com/@robinmassow", "https://robinmassow.tumblr.com/", "https://www.facebook.com/profile.php?id=61597556044811", "https://www.pinterest.com/robin_massow_autor/", "https://www.goodreads.com/user/show/207264304-robin-massow", "https://www.amazon.es/stores/Robin-Massow/author/B0HQXSLZYM/allbooks"]}</script>
 </head>
 <body id="top">
@@ -71,8 +72,8 @@
 <main id="main">
   <section class="hero" id="hero" aria-label="Dos mundos">
     <div class="hero-stage" aria-hidden="true">
-      <div class="hero-side hero-side--a" data-world="glashimmel"><img src="../assets/scenes/glashimmel-turm-800.webp" srcset="../assets/scenes/glashimmel-turm-800.webp 800w, ../assets/scenes/glashimmel-turm-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 66vw" alt="" width="1440" height="1377" fetchpriority="high" decoding="async" data-scene="glashimmel-turm"></div>
-      <div class="hero-side hero-side--b" data-world="kino"><img src="../assets/scenes/kino-stadt-800.webp" srcset="../assets/scenes/kino-stadt-800.webp 800w, ../assets/scenes/kino-stadt-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 66vw" alt="" width="1440" height="1143" decoding="async" data-scene="kino-stadt"></div>
+      <div class="hero-side hero-side--a" data-world="glashimmel"><picture><source media="(min-width: 1000px)" srcset="../assets/scenes/glashimmel-turm-1440.webp 1440w, ../assets/scenes/glashimmel-turm-2560.webp 2560w" sizes="80vw"><img src="../assets/scenes/glashimmel-turm-800.webp" srcset="../assets/scenes/glashimmel-turm-800.webp 800w, ../assets/scenes/glashimmel-turm-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 66vw" alt="" width="1440" height="1377" fetchpriority="high" decoding="async" data-scene="glashimmel-turm"></picture></div>
+      <div class="hero-side hero-side--b" data-world="kino"><picture><source media="(min-width: 1000px)" srcset="../assets/scenes/kino-stadt-1440.webp 1440w, ../assets/scenes/kino-stadt-2560.webp 2560w" sizes="80vw"><img src="../assets/scenes/kino-stadt-800.webp" srcset="../assets/scenes/kino-stadt-800.webp 800w, ../assets/scenes/kino-stadt-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 66vw" alt="" width="1440" height="1143" decoding="async" data-scene="kino-stadt"></picture></div>
       <canvas class="hero-glass"></canvas>
       <div class="hero-shade"></div>
     </div>
@@ -148,7 +149,7 @@
   </section>
 
   <section class="finale" id="finale" aria-labelledby="finale-title">
-    <div class="finale-stage" aria-hidden="true"><img src="../assets/scenes/glashimmel-leiter-800.webp" srcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" sizes="100vw" alt="" width="1440" height="1377" loading="lazy" decoding="async"></div>
+    <div class="finale-stage" aria-hidden="true"><picture><source media="(min-width: 1000px)" srcset="../assets/scenes/glashimmel-leiter-1440.webp 1440w, ../assets/scenes/glashimmel-leiter-2560.webp 2560w" sizes="100vw"><img src="../assets/scenes/glashimmel-leiter-800.webp" srcset="../assets/scenes/glashimmel-leiter-800.webp 800w, ../assets/scenes/glashimmel-leiter-1440.webp 1440w" sizes="100vw" alt="" width="1440" height="1377" loading="lazy" decoding="async"></picture></div>
     <div class="wrap finale-inner">
       <div class="finale-book" id="finale-book" data-reveal></div>
       <div class="finale-copy" data-reveal style="--d:.12s">
