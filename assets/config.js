@@ -30,9 +30,9 @@ window.SITE_CONFIG = {
     name: "M. Robin",
     // Über den Autor (2–3 Sätze).
     bio: {
-      de: "M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy – Geschichten über Menschen, die dort hinsehen, wo andere wegschauen. Zwei Reihen sind bisher erschienen: die Glashimmel-Trilogie und die Kino-Reihe.",
-      en: "M. Robin writes science fiction, steampunk and urban fantasy – stories about people who look where others look away. Two series so far: the Glass Sky Trilogy and the Kino series.",
-      es: "M. Robin escribe ciencia ficción, steampunk y fantasía urbana: historias de personas que miran donde otros apartan la vista. Hasta ahora, dos series: la Trilogía Cielo de Cristal y la serie Kino.",
+      de: "M. Robin schreibt Science-Fiction, Steampunk und Urban Fantasy – Geschichten über Menschen, die dort hinsehen, wo andere wegschauen. Zwei Reihen gehören dazu: die Glashimmel-Trilogie und die Kino-Reihe.",
+      en: "M. Robin writes science fiction, steampunk and urban fantasy – stories about people who look where others look away. Two series so far: the Glass Sky Trilogy and the Cinema series.",
+      es: "M. Robin escribe ciencia ficción, steampunk y fantasía urbana: historias de personas que miran donde otros apartan la vista. Hasta ahora, dos series: la Trilogía Cielo de Cristal y la serie Cine.",
     },
     // Autorenfoto (Datei in assets/img/, z. B. "autor.jpg"). Leer = Monogramm.
     // Heißt die Datei "<name>-800.webp", werden -400/-1200 automatisch als srcset genutzt.
@@ -60,16 +60,16 @@ window.SITE_CONFIG = {
     // kurzer Einleitungstext (derzeit nicht angezeigt, der Leitgedanke darunter sagt es)
     intro: {
       de: "Zwei Welten, zwei Reihen: Unter dem Glashimmel, einer endlosen, flachen Ebene aus Glas, liegt eine zerfallende Welt. Und im Kino erwacht hinter rostigen Linsen eine zweite Stadt.",
-      en: "Two worlds, two series: beneath the Glass Sky, an endless, flat plane of glass, lies a crumbling world. And in Kino, a second city wakes behind rusted lenses.",
-      es: "Dos mundos, dos series: bajo el Cielo de Cristal, una llanura de vidrio infinita y plana, yace un mundo en ruinas. Y en Kino, tras lentes oxidadas, despierta una segunda ciudad.",
+      en: "Two worlds, two series: beneath the Glass Sky, an endless, flat plane of glass, lies a crumbling world. And in Cinema, a second city wakes behind rusted lenses.",
+      es: "Dos mundos, dos series: bajo el Cielo de Cristal, una llanura de vidrio infinita y plana, yace un mundo en ruinas. Y en Cine, tras lentes oxidadas, despierta una segunda ciudad.",
     },
     // Hintergrundbild (alt, wird vom neuen Design nicht mehr genutzt).
     backdrop: "glashimmel-band3-de.jpg",
     // Die zwei Bildhälften des Kopfbereichs (links | rechts).
     // Name einer Szene aus assets/scenes/ ohne Endung, also ohne "-800.webp".
     // Verfügbar: glashimmel-leiter, glashimmel-urgewalt, glashimmel-turm,
-    //            kino-linse, kino-stadt, kino-tribunal
-    scenes: { left: "glashimmel-turm", right: "kino-stadt" },
+    //            kino-linse, kino-stadt, kino-tribunal (dazu je -en und -es)
+    scenes: { left: "glashimmel-turm", right: { de: "kino-stadt", en: "kino-stadt-en", es: "kino-stadt-es" } },
   },
 
   // ------------------------------------------------------------ MANIFEST --
@@ -97,7 +97,8 @@ window.SITE_CONFIG = {
    *   text    – Absatz
    *   motifs  – Stichworte (Liste)
    *   scenes  – 3 Szenenbilder aus assets/scenes/ (ohne "-800.webp"); sie
-   *             wechseln beim Scrollen durch das Kapitel der Welt
+   *             wechseln beim Scrollen durch das Kapitel der Welt. Je Sprache
+   *             eigene Bilder möglich: { de: [...], en: [...], es: [...] }
    *   theme   – Effekte der Welt: "glass" (Glashimmel) oder "brass" (Kino)
    *   music   – Track für den Klang-Schalter: Datei in assets/audio/ + Titel
    */
@@ -130,10 +131,14 @@ window.SITE_CONFIG = {
     },
     {
       series: "kino",
-      name: { de: "Kino", en: "Kino", es: "Kino" },
+      name: { de: "Kino", en: "Cinema", es: "Cine" },
       genre: { de: "Steampunk · Urban Fantasy", en: "Steampunk · Urban fantasy", es: "Steampunk · Fantasía urbana" },
       image: "kino-band3-de.jpg",
-      scenes: ["kino-linse", "kino-stadt", "kino-tribunal"],
+      scenes: {
+        de: ["kino-linse", "kino-stadt", "kino-tribunal"],
+        en: ["kino-linse-en", "kino-stadt-en", "kino-tribunal-en"],
+        es: ["kino-linse-es", "kino-stadt-es", "kino-tribunal-es"],
+      },
       theme: "brass",
       music: { file: "glashimmel-ost-08.mp3", title: "Glashimmel OST 08" },
       focus: "50% 82%",
@@ -155,6 +160,22 @@ window.SITE_CONFIG = {
       },
     },
   ],
+
+  // -------------------------------------------------- ERSCHEINUNGSPLAN --
+  // Große Übersicht über den Büchern: welche Reihe in welchem Jahr erscheint.
+  //   order  – Reihenfolge der Sprachen innerhalb des Jahres
+  //   scenes – Hintergrundbild aus assets/scenes/ (je Sprache möglich)
+  // Das Jahr steht zusätzlich im Kopfbereich, bei den Welten und bei jedem Band.
+  // Bis zum Beginn des Jahres heißt der Knopf "Bei Amazon ansehen", danach
+  // automatisch "Bei Amazon kaufen". enabled: false blendet alles aus.
+  releasePlan: {
+    enabled: true,
+    title: { de: "Erscheinungsplan", en: "Release schedule", es: "Calendario de publicación" },
+    years: [
+      { series: "glashimmel", year: 2027, order: ["de", "en", "es"], scene: "glashimmel-turm" },
+      { series: "kino", year: 2028, order: ["de", "en", "es"], scene: { de: "kino-stadt", en: "kino-stadt-en", es: "kino-stadt-es" } },
+    ],
+  },
 
   // ----------------------------------------------------------- SCHLUSS --
   // Letzter großer Abschnitt vor der Fußzeile: ein Band als Einstieg mit Kauf-Knopf.
@@ -272,7 +293,8 @@ window.SITE_CONFIG = {
    *   hook     – ein bis zwei Sätze, die neugierig machen ("" = ausgeblendet)
    *   cover    – Datei in assets/covers/ je Sprache (EN/ES leer = deutsches Cover).
    *              Fehlt die Datei, erscheint automatisch ein gestaltetes Platzhalter-Cover.
-   *   release  – Erscheinungstermin je Sprache, nur sichtbar solange kein Link da ist
+   *   release  – genauer Erscheinungstermin je Sprache, z. B. "März 2027".
+   *              Leer = das Jahr aus releasePlan (oben) wird angezeigt.
    *   amazon   – Kauf-Link der Ausgabe je Sprache (eigene ASIN je Sprache).
    *              Unter jedem Buch erscheinen automatisch alle vorhandenen
    *              Ausgaben als DE · EN · ES zum Umschalten.
@@ -342,22 +364,21 @@ window.SITE_CONFIG = {
     {
       id: "kino",
       accent: "#9cb98a",
-      name: { de: "Kino", en: "Kino", es: "Kino" },
+      name: { de: "Kino", en: "Cinema", es: "Cine" },
       genre: { de: "Steampunk · Urban Fantasy", en: "Steampunk · Urban fantasy", es: "Steampunk · Fantasía urbana" },
       // Reihen-Link bei Amazon, sobald vorhanden (z. B. https://www.amazon.de/dp/ASIN)
       amazon: { de: "", en: "", es: "" },
       books: [
         {
           number: "I",
-          // EN/ES-Titel 2028 nachtragen (leer = deutscher Titel)
-          title: { de: "Der Einbruch ins Schrottkino", en: "", es: "" },
+          title: { de: "Der Einbruch ins Schrottkino", en: "The Break-In at the Scrap Cinema", es: "El asalto al cine de chatarra" },
           hook: {
             de: "Zwischen Schrott und Samt wartet eine Linse, die mehr zeigt als nur Filme.",
             en: "Between scrap and velvet waits a lens that shows far more than films.",
             es: "Entre chatarra y terciopelo espera una lente que muestra mucho más que películas.",
           },
-          cover: { de: "kino-band1-de.jpg", en: "", es: "" },
-          release: { de: "", en: "2028", es: "2028" },
+          cover: { de: "kino-band1-de.jpg", en: "kino-band1-en.jpg", es: "kino-band1-es.jpg" },
+          release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HV877KX6",
             en: "", // englische Ausgabe erscheint 2028 – Link hier eintragen
@@ -366,14 +387,14 @@ window.SITE_CONFIG = {
         },
         {
           number: "II",
-          title: { de: "Die zwei Seiten der Stadt", en: "", es: "" },
+          title: { de: "Die zwei Seiten der Stadt", en: "The Two Sides of the City", es: "Las dos caras de la ciudad" },
           hook: {
             de: "Jede Stadt hat zwei Seiten. Die zweite war nie für Menschen gedacht.",
             en: "Every city has two sides. The second was never meant for people.",
             es: "Toda ciudad tiene dos caras. La segunda nunca fue pensada para las personas.",
           },
-          cover: { de: "kino-band2-de.jpg", en: "", es: "" },
-          release: { de: "", en: "2028", es: "2028" },
+          cover: { de: "kino-band2-de.jpg", en: "kino-band2-en.jpg", es: "kino-band2-es.jpg" },
+          release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HTKFNYBJ",
             en: "",
@@ -382,14 +403,14 @@ window.SITE_CONFIG = {
         },
         {
           number: "III",
-          title: { de: "Das Tribunal der drei Linsen", en: "", es: "" },
+          title: { de: "Das Tribunal der drei Linsen", en: "The Tribunal of the Three Lenses", es: "El tribunal de las tres lentes" },
           hook: {
             de: "Drei Linsen, ein Urteil – und kein Licht, das die Wahrheit noch verbergen kann.",
             en: "Three lenses, one verdict – and no light left that can hide the truth.",
             es: "Tres lentes, un veredicto y ninguna luz que pueda ocultar ya la verdad.",
           },
-          cover: { de: "kino-band3-de.jpg", en: "", es: "" },
-          release: { de: "", en: "2028", es: "2028" },
+          cover: { de: "kino-band3-de.jpg", en: "kino-band3-en.jpg", es: "kino-band3-es.jpg" },
+          release: { de: "", en: "", es: "" },
           amazon: {
             de: "https://www.amazon.de/dp/B0HVFPH37K",
             en: "",

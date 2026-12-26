@@ -23,11 +23,16 @@
   var T = {
     de: {
       buy: "Bei Amazon kaufen",
+      look: "Bei Amazon ansehen",
+      deLook: "Deutsche Ausgabe ansehen",
+      when: "Erscheint {y}",
+      editionWhen: "Deutsche Ausgabe",
+      allYear: "Das ganze Jahr über, Sprache für Sprache",
+      steps: ["Zuerst", "Danach", "Zum Schluss"],
+      planLangs: { de: "Deutsch", en: "Englisch", es: "Spanisch" },
       editions: "Ausgaben",
       volume: "Band",
       series: "Reihe",
-      comingSoon: "Erscheint",
-      langEdition: "Deutsche Ausgabe",
       deEdition: "Deutsche Ausgabe kaufen",
       seriesBuy: "Ganze Reihe bei Amazon",
       toSeries: "Zu den Büchern",
@@ -65,11 +70,16 @@
     },
     en: {
       buy: "Buy on Amazon",
+      look: "View on Amazon",
+      deLook: "View German edition",
+      when: "Coming {y}",
+      editionWhen: "English edition",
+      allYear: "Throughout the year, one language after another",
+      steps: ["First", "Then", "Finally"],
+      planLangs: { de: "German", en: "English", es: "Spanish" },
       editions: "Editions",
       volume: "Book",
       series: "Series",
-      comingSoon: "coming",
-      langEdition: "English edition",
       deEdition: "Buy German edition",
       seriesBuy: "Whole series on Amazon",
       toSeries: "See the books",
@@ -107,11 +117,16 @@
     },
     es: {
       buy: "Comprar en Amazon",
+      look: "Ver en Amazon",
+      deLook: "Ver edición alemana",
+      when: "Llega en {y}",
+      editionWhen: "Edición en español",
+      allYear: "Durante todo el año, idioma tras idioma",
+      steps: ["Primero", "Después", "Por último"],
+      planLangs: { de: "Alemán", en: "Inglés", es: "Español" },
       editions: "Ediciones",
       volume: "Libro",
       series: "Serie",
-      comingSoon: "próximamente",
-      langEdition: "Edición en español",
       deEdition: "Comprar edición alemana",
       seriesBuy: "Serie completa en Amazon",
       toSeries: "Ver los libros",
@@ -203,6 +218,22 @@
     return (CFG.worlds || []).filter(function (w) {
       return w.series === id;
     })[0];
+  }
+  // Erscheinungsplan: Eintrag einer Reihe, Jahreszeile und passender Knopftext
+  function planOf(id) {
+    var p = CFG.releasePlan || {};
+    if (p.enabled === false) return null;
+    return (p.years || []).filter(function (y) {
+      return y.series === id;
+    })[0] || null;
+  }
+  function whenText(id) {
+    var p = planOf(id);
+    return p ? t.when.replace("{y}", p.year) : "";
+  }
+  function isUpcoming(id) {
+    var p = planOf(id);
+    return !!p && new Date().getFullYear() < p.year;
   }
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
@@ -336,7 +367,7 @@
     "kino-tribunal": { x: 0.5, from: 0.1, to: 0.75 },
   };
   function focusOf(name) {
-    return FOCUS[name] || { x: 0.5, from: 0.3, to: 0.6 };
+    return FOCUS[String(name).replace(/-(en|es)$/, "")] || { x: 0.5, from: 0.3, to: 0.6 };
   }
   function whenLoaded(imgs, fn) {
     var left = imgs.length;
@@ -391,7 +422,7 @@
     if (!hero) return;
     var scenes = get("hero.scenes") || {};
     ["a", "b"].forEach(function (side) {
-      var name = side === "a" ? scenes.left : scenes.right;
+      var name = pick(side === "a" ? scenes.left : scenes.right);
       var img = hero.querySelector(".hero-side--" + side + " img");
       if (name && img && img.getAttribute("data-scene") !== name) {
         var wide = img.parentNode.querySelector("source");
@@ -423,6 +454,7 @@
           el("a", { class: "door door--" + (i ? "b" : "a"), href: "#world-" + w.series, style: "--accent:" + (s.accent || "#c8a063") }, [
             el("span", { class: "door-name", text: pick(w.name) }),
             el("span", { class: "door-genre", text: pick(w.genre) }),
+            whenText(w.series) ? el("span", { class: "when", text: whenText(w.series) }) : null,
           ])
         );
       });
@@ -671,7 +703,7 @@
     (CFG.worlds || []).forEach(function (w, i) {
       var s = seriesById(w.series) || {};
       var theme = w.theme || (i % 2 ? "brass" : "glass");
-      var scenes = (w.scenes && w.scenes.length ? w.scenes : []).slice(0, 3);
+      var scenes = (pick(w.scenes) || []).slice(0, 3);
       var motifs = pick(w.motifs) || [];
       var sceneBox = el("div", { class: "chapter-scenes", "aria-hidden": "true" });
       if (scenes.length) {
@@ -708,6 +740,7 @@
             el("header", { class: "chapter-head" }, [
               logoType("h2", "chapter-name", pick(w.name), theme, { id: "world-title-" + w.series }),
               el("p", { class: "chapter-genre", text: pick(w.genre) }),
+              whenText(w.series) ? el("p", { class: "when", text: whenText(w.series) }) : null,
             ]),
             el("div", { class: "chapter-steps" }, steps),
           ]),
@@ -817,6 +850,39 @@
     });
   }
 
+  // ---------- Erscheinungsplan ----------
+  function renderPlan() {
+    var list = document.getElementById("books-list");
+    var plan = CFG.releasePlan || {};
+    if (!list || plan.enabled === false || !(plan.years || []).length) return;
+    var cards = plan.years.map(function (y, i) {
+      var s = seriesById(y.series);
+      if (!s) return null;
+      var w = worldById(y.series) || {};
+      var name = pick(y.scene);
+      var img = name ? sceneImg(name, "plan-scene", "(max-width: 860px) 100vw, 50vw") : null;
+      if (img) img.style.objectPosition = "50% " + Math.round(((focusOf(name).from + focusOf(name).to) / 2) * 100) + "%";
+      return el("li", { class: "plan-card", style: "--accent:" + (s.accent || "#c8a063") + ";--d:" + i * 0.12 + "s", "data-reveal": "" }, [
+        img,
+        el("a", { class: "plan-link", href: "#series-" + s.id }, [
+          el("span", { class: "plan-year", text: String(y.year) }),
+          el("span", { class: "plan-name", text: pick(w.name) || pick(s.name) }),
+          el("span", { class: "plan-note", text: t.allYear }),
+        ]),
+        el("ol", { class: "plan-steps" }, (y.order || LANGS).map(function (l, k) {
+          return el("li", { class: l === LANG ? "is-current" : "" }, [
+            el("span", { class: "plan-step", text: t.steps[k] || "" }),
+            el("strong", { text: t.planLangs[l] || l.toUpperCase() }),
+          ]);
+        })),
+      ]);
+    }).filter(Boolean);
+    list.parentNode.insertBefore(el("div", { class: "wrap plan", id: "plan" }, [
+      el("h3", { class: "plan-title", text: pick(plan.title) }),
+      el("ol", { class: "plan-cards" }, cards),
+    ]), list);
+  }
+
   // ---------- Bibliothek ----------
   function editionsRow(amazon) {
     if (!amazon || typeof amazon !== "object") return null;
@@ -864,7 +930,7 @@
       // Hintergrund: die Szene des gewählten Bands
       var backdrop = el("div", { class: "shelf-backdrop", "aria-hidden": "true" });
       var backs = books.map(function (b, k) {
-        var name = (world.scenes || [])[k];
+        var name = (pick(world.scenes) || [])[k];
         if (!name) return null;
         var im = sceneImg(name, "shelf-scene", "(max-width: 980px) 400px, 800px");
         backdrop.appendChild(im);
@@ -879,16 +945,13 @@
         var title = pick(b.title);
         var amazon = pickExact(b.amazon);
         var deLink = b.amazon && b.amazon.de;
-        var release = pickExact(b.release);
+        var release = pickExact(b.release) || (planOf(s.id) || {}).year;
+        var upcoming = isUpcoming(s.id);
         var actions = [];
         if (isRealUrl(amazon)) {
-          actions.push(el("a", { class: "btn btn-primary magnetic", href: amazon, target: "_blank", rel: "noopener nofollow" }, [t.buy + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]));
-        } else {
-          var soon = LANG === "de" ? t.comingSoon + " " + release : t.langEdition + " " + t.comingSoon + " " + release;
-          actions.push(el("span", { class: "status", text: soon.trim() }));
-          if (LANG !== "de" && isRealUrl(deLink)) {
-            actions.push(el("a", { class: "btn btn-quiet", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: t.deEdition }));
-          }
+          actions.push(el("a", { class: "btn btn-primary magnetic", href: amazon, target: "_blank", rel: "noopener nofollow" }, [(upcoming ? t.look : t.buy) + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]));
+        } else if (LANG !== "de" && isRealUrl(deLink)) {
+          actions.push(el("a", { class: "btn btn-quiet", href: deLink, target: "_blank", rel: "noopener nofollow", hreflang: "de", text: upcoming ? t.deLook : t.deEdition }));
         }
         var pid = "vol-" + s.id + "-" + k;
         var tid = "tab-" + s.id + "-" + k;
@@ -899,6 +962,7 @@
           el("p", { class: "vol-number caps", text: t.volume + " " + (b.number || k + 1) }),
           el("h4", { class: "vol-title", text: title }),
           pick(b.hook) ? el("p", { class: "vol-hook", text: pick(b.hook) }) : null,
+          release ? el("p", { class: "vol-when" }, [t.editionWhen + " ", el("strong", { text: String(release) })]) : null,
           el("div", { class: "vol-actions" }, actions),
           editionsRow(b.amazon),
         ]);
@@ -1238,7 +1302,7 @@
     if (!isRealUrl(link) && b.amazon) link = b.amazon.de;
     if (box && isRealUrl(link)) {
       box.insertBefore(
-        el("a", { class: "btn btn-primary magnetic", href: link, target: "_blank", rel: "noopener nofollow" }, [t.buy + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]),
+        el("a", { class: "btn btn-primary magnetic", href: link, target: "_blank", rel: "noopener nofollow" }, [(isUpcoming(s.id) ? t.look : t.buy) + " ", el("span", { class: "arrow", "aria-hidden": "true", text: "↗" })]),
         box.firstChild
       );
     }
@@ -2057,6 +2121,7 @@
     setTimeout(function () {
       renderManifest();
       var chapters = renderWorlds();
+      renderPlan();
       renderBooks();
       renderListen();
       renderNewsletter();
