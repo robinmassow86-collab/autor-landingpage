@@ -190,33 +190,45 @@ window.SITE_CONFIG = {
     kicker: { de: "Hörprobe", en: "Audio sample", es: "Muestra de audio" },
     text: {
       de: "Die ersten Minuten jedes Bandes, vorgelesen. Kopfhörer auf – und hinein in eine Welt unter einem Himmel aus Glas.",
-      en: "The opening minutes of each book, read aloud in German. Put your headphones on and step beneath a sky of glass.",
-      es: "Los primeros minutos de cada libro, leídos en voz alta en alemán. Ponte los auriculares y entra en un mundo bajo un cielo de cristal.",
+      en: "The opening minutes of each book, read aloud. Put your headphones on and step beneath a sky of glass.",
+      es: "Los primeros minutos de cada libro, leídos en voz alta. Ponte los auriculares y entra en un mundo bajo un cielo de cristal.",
     },
     samples: [
       {
         series: "glashimmel",
         book: 0,
-        label: { de: "Kapitel 1 – Der Himmelsputzer", en: "Chapter 1 – Der Himmelsputzer", es: "Capítulo 1 – Der Himmelsputzer" },
+        label: { de: "Kapitel 1 – Der Himmelsputzer", en: "Chapter 1 – The Sky-Cleaner", es: "Capítulo 1 – El limpiacielo" },
         file: "hoerprobe/glashimmel-b1-kapitel-01.mp3",
         duration: 102.0,
         peaks: "sbs3iy3rsqqls9qso6lmlpetovnss6mqjnwptz5uhsppvunqltlqoxrrqdvuslrptjhmniuotaqmhpsiuhtsjqrsnpfilijs",
+        audio: {
+          en: { file: "hoerprobe/glass-sky-b1-chapter-01.mp3", duration: 97.7, peaks: "ninnlfrjakmdrokmglmbogxmnikjzshrpesojrt58xlrqgurrgiooufvtvsmiunoltogplqivshdvjowrgqsmq5xsqikjp5r" },
+          es: { file: "hoerprobe/cielo-de-cristal-l1-capitulo-01.mp3", duration: 102.5, peaks: "wfuqo3tmhlrlyxtnouqksbrnztnrrxwnwqludgqpxifyrtnkpctopkloypth5qpxoxrlimkttvr3oonuhkhqrv4qrpmldkat" },
+        },
       },
       {
         series: "glashimmel",
         book: 1,
-        label: { de: "Prolog – Der Riss im Garten", en: "Prologue – Der Riss im Garten", es: "Prólogo – Der Riss im Garten" },
+        label: { de: "Prolog – Der Riss im Garten", en: "Prologue – The Tear in the Garden", es: "Prólogo – Der Riss im Garten" },
         file: "hoerprobe/glashimmel-b2-prolog.mp3",
         duration: 114.9,
         peaks: "jjflnjdndrennuupuqnonlhfetovqgsm9umglzjqljvoipefejlljasinftimjojelpimjpjlpcpndlikrjsllqimojhkfjh",
+        audio: {
+          en: { file: "hoerprobe/glass-sky-b2-prologue.mp3", duration: 114.4, peaks: "qpumnknknqijosyvkibscsifftowesnl4zolqteunusnsshnglijlgusovivhmopsdqprlincvnqporjgmgplhtolhsvkrpj" },
+          // es: folgt
+        },
       },
       {
         series: "glashimmel",
         book: 2,
-        label: { de: "Prolog – Das Fundament der Lüge", en: "Prologue – Das Fundament der Lüge", es: "Prólogo – Das Fundament der Lüge" },
+        label: { de: "Prolog – Das Fundament der Lüge", en: "Prologue – The Foundation of the Lie", es: "Prólogo – Das Fundament der Lüge" },
         file: "hoerprobe/glashimmel-b3-prolog.mp3",
         duration: 55.9,
         peaks: "3u3ml33apkld3gnb3meojh4k9jgh8kkifpjifong3cl3ljhiie73rlljrijfjcb3lg3h3iklnfzjljhoaqoqok44oopc3hl4",
+        audio: {
+          en: { file: "hoerprobe/glass-sky-b3-prologue.mp3", duration: 68.0, peaks: "ppmlskoaerqhp43rmpc3iwqpmptp3rmlmnstqjjlmjmkkjrnoj3vfnjnsbf3vqtnoeprcolp9utoiszhjomrslp9nnog4xp5" },
+          // es: folgt
+        },
       },
     ],
   },

@@ -1253,8 +1253,13 @@
     var cfg = CFG.listen || {};
     var section = document.getElementById("listen");
     var box = document.getElementById("listen-box");
+    // je Sprache eigene Aufnahme (audio.en / audio.es), sonst die deutsche mit Hinweis
     var samples = (cfg.samples || []).filter(function (x) {
       return x && x.file;
+    }).map(function (x) {
+      var own = x.audio && x.audio[LANG];
+      if (own && own.file) return Object.assign({}, x, own, { nativeAudio: true });
+      return Object.assign({}, x, { nativeAudio: LANG === "de" });
     });
     if (!section || !box || cfg.enabled === false || !samples.length) return;
     section.hidden = false;
@@ -1336,7 +1341,7 @@
       title.textContent = pick(x.label) || "";
       timeAll.textContent = fmtTime(x.duration);
       timeNow.textContent = "0:00";
-      note.textContent = [pick(x.note), t.listenAudioLang].filter(Boolean).join(" · ");
+      note.textContent = [pick(x.note), x.nativeAudio ? "" : t.listenAudioLang].filter(Boolean).join(" · ");
       note.hidden = !note.textContent;
       drawBars(x);
       setProgress(0);

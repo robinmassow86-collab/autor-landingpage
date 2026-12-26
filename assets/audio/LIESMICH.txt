@@ -4,4 +4,4 @@ als AAC 96 kbit/s komprimiert. Zuordnung pro Welt in assets/config.js (worlds[].
 
 Hörproben (Ordner hoerprobe/): kurze Ausschnitte aus dem Hörbuch des Autors (eigene Aufnahmen,
 mit KI-Stimme erzeugt), mono MP3 80 kbit/s, -16 LUFS. Starten nur nach Klick. Zuordnung in
-assets/config.js (listen.samples). Das vollständige Hörbuch liegt NICHT im Repo.
+assets/config.js (listen.samples, je Sprache unter audio.en/audio.es; ohne Eintrag läuft die deutsche Aufnahme). Das vollständige Hörbuch liegt NICHT im Repo.
