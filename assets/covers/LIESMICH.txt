@@ -7,11 +7,10 @@ Glashimmel / Glass Sky / Cielo de Cristal
   glashimmel-band2-de.jpg  glashimmel-band2-en.jpg  glashimmel-band2-es.jpg
   glashimmel-band3-de.jpg  glashimmel-band3-en.jpg  glashimmel-band3-es.jpg
 
-Kino
-  kino-band1-de.jpg   (2028 dazu: kino-band1-en.jpg, kino-band1-es.jpg)
-  kino-band2-de.jpg   (2028 dazu: kino-band2-en.jpg, kino-band2-es.jpg)
-  kino-band3-de.jpg   (2028 dazu: kino-band3-en.jpg, kino-band3-es.jpg)
-  -> neue Dateinamen dann in assets/config.js bei cover: { en: "...", es: "..." } eintragen.
+Kino / Cinema / Cine
+  kino-band1-de.jpg  kino-band1-en.jpg  kino-band1-es.jpg
+  kino-band2-de.jpg  kino-band2-en.jpg  kino-band2-es.jpg
+  kino-band3-de.jpg  kino-band3-en.jpg  kino-band3-es.jpg
 
 Reihenbilder: vorerst Band 1 der jeweiligen Sprache (in config.js änderbar).
 Keine Bilder direkt von Amazon verlinken.
