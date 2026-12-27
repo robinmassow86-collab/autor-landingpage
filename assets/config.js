@@ -230,25 +230,25 @@ window.SITE_CONFIG = {
       {
         series: "glashimmel",
         book: 1,
-        label: { de: "Prolog – Der Riss im Garten", en: "Prologue – The Tear in the Garden", es: "Prólogo – Der Riss im Garten" },
+        label: { de: "Prolog – Der Riss im Garten", en: "Prologue – The Tear in the Garden", es: "Prólogo – La grieta en el jardín" },
         file: "hoerprobe/glashimmel-b2-prolog.mp3",
         duration: 114.9,
         peaks: "jjflnjdndrennuupuqnonlhfetovqgsm9umglzjqljvoipefejlljasinftimjojelpimjpjlpcpndlikrjsllqimojhkfjh",
         audio: {
           en: { file: "hoerprobe/glass-sky-b2-prologue.mp3", duration: 114.4, peaks: "qpumnknknqijosyvkibscsifftowesnl4zolqteunusnsshnglijlgusovivhmopsdqprlincvnqporjgmgplhtolhsvkrpj" },
-          // es: folgt
+          es: { file: "hoerprobe/cielo-de-cristal-l2-prologo.mp3", duration: 110.1, peaks: "pmokkiobklsoksoobqmmirqievvrnqgjpqprygmlisipflikhntktozkqipbjpocjtkqphqnslfiusjjusearssqisplkhqi" },
         },
       },
       {
         series: "glashimmel",
         book: 2,
-        label: { de: "Prolog – Das Fundament der Lüge", en: "Prologue – The Foundation of the Lie", es: "Prólogo – Das Fundament der Lüge" },
+        label: { de: "Prolog – Das Fundament der Lüge", en: "Prologue – The Foundation of the Lie", es: "Prólogo – El cimiento de la mentira" },
         file: "hoerprobe/glashimmel-b3-prolog.mp3",
         duration: 55.9,
         peaks: "3u3ml33apkld3gnb3meojh4k9jgh8kkifpjifong3cl3ljhiie73rlljrijfjcb3lg3h3iklnfzjljhoaqoqok44oopc3hl4",
         audio: {
           en: { file: "hoerprobe/glass-sky-b3-prologue.mp3", duration: 68.0, peaks: "ppmlskoaerqhp43rmpc3iwqpmptp3rmlmnstqjjlmjmkkjrnoj3vfnjnsbf3vqtnoeprcolp9utoiszhjomrslp9nnog4xp5" },
-          // es: folgt
+          es: { file: "hoerprobe/cielo-de-cristal-l3-prologo.mp3", duration: 74.5, peaks: "pqinmrjkr3vtumo7qinyeslvs3tg3ssq9miutilqoiswoptlcvhxpnfuqbvwpyvrhrtn5zhlnrux7vtrnzrpmyjp8wvhfts3" },
         },
       },
     ],
